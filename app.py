@@ -37,6 +37,13 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
+      .topbar-caption { color: #d9c4b0 !important; font-size: .78rem; line-height: 1.35; margin-top: .3rem; }
+      @media (max-width: 680px) {
+        .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
+        .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0; }
+        .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { grid-column: 1 / -1; grid-row: 2; width: auto !important; min-width: 0; }
+        .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { grid-column: 2; grid-row: 1; width: auto !important; min-width: 0; }
+      }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
         align-items: center; justify-content: center; text-align: center; flex: 1 1 0; background: transparent; border: 1px solid transparent;
@@ -119,7 +126,7 @@ with st.container(key="coffee_topbar"):
     brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
     with brand_col:
         st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
-        st.caption(f"แดชบอร์ดวิเคราะห์ราคากาแฟทั่วโลก · ข้อมูลถึง {latest['Date']:%d %b %Y}")
+        st.markdown(f'<div class="topbar-caption">แดชบอร์ดวิเคราะห์ราคากาแฟทั่วโลก · ข้อมูลถึง {latest["Date"]:%d %b %Y}</div>', unsafe_allow_html=True)
     with menu_col:
         view = st.radio(
             "เมนูหลัก",
