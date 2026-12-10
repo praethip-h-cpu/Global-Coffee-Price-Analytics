@@ -161,11 +161,16 @@ elif view == "แนวโน้มราคา":
     st.subheader("แนวโน้มราคากาแฟ")
     min_date, max_date = history["Date"].min().date(), history["Date"].max().date()
     selected_dates = st.date_input("เลือกช่วงวันที่", value=(max(min_date, max_date - pd.Timedelta(days=365)), max_date), min_value=min_date, max_value=max_date)
-    if isinstance(selected_dates, tuple) and len(selected_dates) == 2:
-        start, end = pd.Timestamp(selected_dates[0]), pd.Timestamp(selected_dates[1])
-        filtered = history[history["Date"].between(start, end)]
+    if isinstance(selected_dates, tuple):
+        if len(selected_dates) == 2:
+            start, end = pd.Timestamp(selected_dates[0]), pd.Timestamp(selected_dates[1])
+        elif len(selected_dates) == 1:
+            start, end = pd.Timestamp(selected_dates[0]), pd.Timestamp(max_date)
+        else:
+            start, end = pd.Timestamp(min_date), pd.Timestamp(max_date)
     else:
-        filtered = history
+        start = end = pd.Timestamp(selected_dates)
+    filtered = history[history["Date"].between(start, end)]
     st.caption(f"ข้อมูล {len(filtered):,} รายการ · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
     trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.08)"))
     trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
