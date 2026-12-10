@@ -21,14 +21,26 @@ st.markdown(
     """
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-      .stApp { background: #f5f4f0; }
-      [data-testid="stSidebar"] { background: #202a24; }
-      [data-testid="stSidebar"] * { color: #f5f2eb; }
-      h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; }
-      div[data-testid="stMetric"] { background: white; border: 1px solid #eeede8; border-radius: 12px; padding: 16px 18px; }
-      div[data-testid="stMetricLabel"] { color: #74766f; }
-      .eyebrow { color: #246c50; font: 11px monospace; letter-spacing: .13em; text-transform: uppercase; }
-      .note { color: #85877f; font-size: 12px; }
+      :root { --espresso: #3b261c; --coffee: #6f4e37; --caramel: #b8733f; --latte: #d5b18a; --cream: #f6f0e7; --paper: #fffdf9; --border: #e9ddd0; --muted: #837366; }
+      .stApp, [data-testid="stAppViewContainer"] { background: var(--cream); color: var(--espresso); }
+      [data-testid="stHeader"] { background: transparent; }
+      [data-testid="stSidebar"] { background: linear-gradient(180deg, #3b261c 0%, #513627 100%); border-right: 1px solid #6d4b36; }
+      [data-testid="stSidebar"] * { color: #fbf5ed; }
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #d8c5b3; }
+      [data-testid="stSidebar"] label, [data-testid="stSidebar"] [role="radiogroup"] { color: #fbf5ed; }
+      [data-testid="stSidebar"] [role="radio"] { accent-color: #d5a26e; }
+      h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; color: var(--espresso); }
+      h1 { padding-bottom: .15rem; }
+      div[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--border); border-radius: 15px; padding: 17px 19px; box-shadow: 0 5px 18px rgba(76, 47, 31, .055); }
+      div[data-testid="stMetricLabel"] { color: var(--muted); }
+      div[data-testid="stMetricValue"] { color: var(--espresso); font-family: Manrope, sans-serif; }
+      div[data-testid="stMetricDelta"] { color: var(--coffee); }
+      .eyebrow { color: var(--caramel); font: 11px monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: .35rem; }
+      .note { color: var(--muted); font-size: 12px; }
+      [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
+      [data-testid="stDownloadButton"] button, [data-testid="stBaseButton-secondary"] { border-radius: 9px; border-color: #cdb49c; color: var(--coffee); }
+      [data-testid="stDownloadButton"] button:hover, [data-testid="stBaseButton-secondary"]:hover { border-color: var(--caramel); color: var(--espresso); }
+      [data-testid="stRadio"] label { color: var(--coffee); }
     </style>
     """,
     unsafe_allow_html=True,
@@ -89,23 +101,23 @@ if view == "Overview":
     chart = go.Figure()
     chart.add_trace(go.Scatter(
         x=chart_data["Date"], y=chart_data["Close"], mode="lines", name="Closing price",
-        line={"color": "#246c50", "width": 2.4}, fill="tozeroy", fillcolor="rgba(36,108,80,.08)",
+        line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.10)",
         hovertemplate="%{x|%d %b %Y}<br>Close: %{y:,.2f}<extra></extra>",
     ))
     chart.update_layout(
         height=360, margin={"l": 0, "r": 10, "t": 15, "b": 0},
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white",
-        font={"family": "DM Sans, sans-serif", "color": "#55574f"},
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9",
+        font={"family": "DM Sans, sans-serif", "color": "#59483b"},
         xaxis={"showgrid": False, "title": None},
-        yaxis={"gridcolor": "#eeede8", "title": "Dataset price units"},
+        yaxis={"gridcolor": "#eadfd3", "title": "Dataset price units", "zerolinecolor": "#eadfd3"},
         legend={"orientation": "h", "y": 1.08, "x": 0},
     )
-    st.plotly_chart(chart, use_container_width=True)
+    st.plotly_chart(chart, width="stretch")
     st.subheader("Model scorecard")
     st.dataframe(
         scores.rename(columns={"Model": "Model", "MAE": "MAE ↓", "RMSE": "RMSE", "MAPE (%)": "MAPE (%)", "R2 Score": "R²"}),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={"MAE ↓": st.column_config.NumberColumn(format="%.3f"), "RMSE": st.column_config.NumberColumn(format="%.3f"), "MAPE (%)": st.column_config.NumberColumn(format="%.2f%%"), "R²": st.column_config.NumberColumn(format="%.3f")},
     )
 
@@ -119,15 +131,15 @@ elif view == "Market trends":
     else:
         filtered = history
     st.caption(f"{len(filtered):,} observations · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
-    trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#246c50", "width": 2.3}))
-    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white", yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eeede8"})
-    st.plotly_chart(trend, use_container_width=True)
+    trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.08)"))
+    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9", font={"color": "#59483b"}, yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eadfd3"})
+    st.plotly_chart(trend, width="stretch")
     st.download_button("Download filtered history", filtered[["Date", "Close", "Volume"]].to_csv(index=False).encode("utf-8"), "coffee-price-history.csv", "text/csv")
 
 elif view == "Model insights":
     st.subheader("Model insights")
     st.write("Scores below compare the three models on the held-out test observations.")
-    st.dataframe(scores.rename(columns={"MAPE (%)": "MAPE (%)", "R2 Score": "R²"}), hide_index=True, use_container_width=True)
+    st.dataframe(scores.rename(columns={"MAPE (%)": "MAPE (%)", "R2 Score": "R²"}), hide_index=True, width="stretch")
     left, right = st.columns(2)
     left.metric("Lowest MAE", f"{best['MAE']:.3f}", str(best["Model"]))
     right.metric("Highest R²", f"{best_r2['R2 Score']:.3f}", str(best_r2["Model"]))
@@ -143,10 +155,10 @@ else:
     b2.metric("RMSE", f"{selected_score['RMSE']:.3f}")
     b3.metric("MAPE", f"{selected_score['MAPE (%)']:.2f}%")
     backtest = go.Figure()
-    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": "#246c50", "width": 2.2}))
-    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": "#d66b3e", "width": 1.8, "dash": "dash"}))
-    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white", yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eeede8"}, legend={"orientation": "h", "y": 1.08, "x": 0})
-    st.plotly_chart(backtest, use_container_width=True)
+    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": "#6f4e37", "width": 2.4}))
+    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": "#c47a45", "width": 1.9, "dash": "dash"}))
+    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9", font={"color": "#59483b"}, yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eadfd3"}, legend={"orientation": "h", "y": 1.08, "x": 0})
+    st.plotly_chart(backtest, width="stretch")
     st.download_button("Download backtest data", predictions.to_csv(index=False).encode("utf-8"), "coffee-model-backtest.csv", "text/csv")
 
 st.divider()
