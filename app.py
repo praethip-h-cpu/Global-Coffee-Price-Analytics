@@ -11,17 +11,18 @@ PREDICTIONS_PATH = ROOT / "test_predictions.csv"
 SCORES_PATH = ROOT / "model_evaluation.csv"
 
 st.set_page_config(
-    page_title="Coffee Market Overview",
+    page_title="ภาพรวมตลาดกาแฟ",
     page_icon="☕",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
+dark_mode = st.sidebar.toggle("🌙 โหมดมืด", key="dark_mode")
+
 st.markdown(
     """
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-      :root { --espresso: #3b261c; --coffee: #6f4e37; --caramel: #b8733f; --latte: #d5b18a; --cream: #f6f0e7; --paper: #fffdf9; --border: #e9ddd0; --muted: #837366; }
       .stApp, [data-testid="stAppViewContainer"] { background: var(--cream); color: var(--espresso); }
       [data-testid="stHeader"] { background: transparent; }
       [data-testid="stSidebar"] { background: linear-gradient(180deg, #3b261c 0%, #513627 100%); border-right: 1px solid #6d4b36; }
@@ -42,6 +43,8 @@ st.markdown(
       }
       [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] * { color: #352116; }
       [data-testid="stSidebar"] [data-testid="stRadioOption"] p { font-size: 14px; margin: 0; }
+      [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child { display: none; }
+      [data-testid="stSidebar"] [data-testid="stRadioOption"] > div { gap: 0; }
       [data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] { color: #d5b18a; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
       h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; color: var(--espresso); }
       h1 { padding-bottom: .15rem; }
@@ -59,6 +62,24 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+palette = {
+    "espresso": "#3b261c" if not dark_mode else "#f4e8dc",
+    "coffee": "#6f4e37" if not dark_mode else "#dfb990",
+    "caramel": "#b8733f" if not dark_mode else "#e0a66f",
+    "latte": "#d5b18a",
+    "cream": "#f6f0e7" if not dark_mode else "#211a16",
+    "paper": "#fffdf9" if not dark_mode else "#30251f",
+    "border": "#e9ddd0" if not dark_mode else "#554438",
+    "muted": "#837366" if not dark_mode else "#c2ad9b",
+}
+st.markdown(
+    "<style>:root { " + "; ".join(f"--{name}: {value}" for name, value in palette.items()) + " }</style>",
+    unsafe_allow_html=True,
+)
+plot_bg = palette["paper"]
+plot_text = "#59483b" if not dark_mode else "#eadbca"
+plot_grid = "#eadfd3" if not dark_mode else "#554438"
 
 
 @st.cache_data
@@ -87,28 +108,28 @@ best_r2 = scores.loc[scores["R2 Score"].idxmax()]
 
 with st.sidebar:
     st.markdown("## ☕ BEANSTONE")
-    st.caption("MARKET INTELLIGENCE")
+    st.caption("แดชบอร์ดวิเคราะห์ตลาดกาแฟ")
     view = st.radio(
-        "WORKSPACE",
-        ["Overview", "Market trends", "Model insights", "Backtest"],
+        "เมนูหลัก",
+        ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
         label_visibility="visible",
     )
     st.divider()
-    st.caption(f"Data through {latest['Date']:%d %b %Y}")
+    st.caption(f"ข้อมูลล่าสุด ณ {latest['Date']:%d %b %Y}")
 
-st.markdown('<div class="eyebrow">Commodity research · Daily brief</div>', unsafe_allow_html=True)
-st.title("Coffee market overview")
-st.caption("Price history, model performance, and out-of-sample predictions.")
+st.markdown('<div class="eyebrow">วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน</div>', unsafe_allow_html=True)
+st.title("ภาพรวมตลาดกาแฟ")
+st.caption("ติดตามราคา แนวโน้ม และผลการประเมินโมเดลพยากรณ์")
 
-if view == "Overview":
+if view == "ภาพรวม":
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Latest close", f"{latest['Close']:,.2f}", help="Price in the dataset's units; the source file does not specify a currency or contract unit.")
-    k2.metric("Daily move", f"{change_pct:+.2f}%", f"{change:+,.2f} vs. prior close")
-    k3.metric("Best model MAE", f"{best['MAE']:.2f}", str(best["Model"]))
-    k4.metric("Best test R²", f"{best_r2['R2 Score']:.3f}", str(best_r2["Model"]))
+    k1.metric("ราคาปิดล่าสุด", f"{latest['Close']:,.2f}", help="หน่วยราคาตามชุดข้อมูลต้นทาง ซึ่งไม่ได้ระบุสกุลเงินหรือหน่วยสัญญา")
+    k2.metric("การเปลี่ยนแปลงรายวัน", f"{change_pct:+.2f}%", f"{change:+,.2f} จากวันก่อน")
+    k3.metric("โมเดลคลาดเคลื่อนต่ำสุด", f"{best['MAE']:.2f}", str(best["Model"]))
+    k4.metric("ค่า R² สูงสุด", f"{best_r2['R2 Score']:.3f}", str(best_r2["Model"]))
 
-    st.subheader("Coffee price history")
-    periods = {"3M": 90, "1Y": 365, "All": None}
+    st.subheader("ประวัติราคากาแฟ")
+    periods = {"3 เดือน": 90, "1 ปี": 365, "ทั้งหมด": None}
     period_label = st.radio("Date range", list(periods), horizontal=True, label_visibility="collapsed")
     cutoff = None if periods[period_label] is None else latest["Date"] - pd.Timedelta(days=periods[period_label])
     chart_data = history if cutoff is None else history[history["Date"] >= cutoff]
@@ -120,14 +141,14 @@ if view == "Overview":
     ))
     chart.update_layout(
         height=360, margin={"l": 0, "r": 10, "t": 15, "b": 0},
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9",
-        font={"family": "DM Sans, sans-serif", "color": "#59483b"},
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg,
+        font={"family": "DM Sans, sans-serif", "color": plot_text},
         xaxis={"showgrid": False, "title": None},
-        yaxis={"gridcolor": "#eadfd3", "title": "Dataset price units", "zerolinecolor": "#eadfd3"},
+        yaxis={"gridcolor": plot_grid, "title": "หน่วยราคาตามชุดข้อมูล", "zerolinecolor": plot_grid},
         legend={"orientation": "h", "y": 1.08, "x": 0},
     )
     st.plotly_chart(chart, width="stretch")
-    st.subheader("Model scorecard")
+    st.subheader("ตารางเปรียบเทียบโมเดล")
     st.dataframe(
         scores.rename(columns={"Model": "Model", "MAE": "MAE ↓", "RMSE": "RMSE", "MAPE (%)": "MAPE (%)", "R2 Score": "R²"}),
         hide_index=True,
@@ -135,46 +156,51 @@ if view == "Overview":
         column_config={"MAE ↓": st.column_config.NumberColumn(format="%.3f"), "RMSE": st.column_config.NumberColumn(format="%.3f"), "MAPE (%)": st.column_config.NumberColumn(format="%.2f%%"), "R²": st.column_config.NumberColumn(format="%.3f")},
     )
 
-elif view == "Market trends":
-    st.subheader("Market trends")
+elif view == "แนวโน้มราคา":
+    st.subheader("แนวโน้มราคากาแฟ")
     min_date, max_date = history["Date"].min().date(), history["Date"].max().date()
-    selected_dates = st.date_input("Choose a date range", value=(max(min_date, max_date - pd.Timedelta(days=365)), max_date), min_value=min_date, max_value=max_date)
+    selected_dates = st.date_input("เลือกช่วงวันที่", value=(max(min_date, max_date - pd.Timedelta(days=365)), max_date), min_value=min_date, max_value=max_date)
     if isinstance(selected_dates, tuple) and len(selected_dates) == 2:
         start, end = pd.Timestamp(selected_dates[0]), pd.Timestamp(selected_dates[1])
         filtered = history[history["Date"].between(start, end)]
     else:
         filtered = history
-    st.caption(f"{len(filtered):,} observations · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
+    st.caption(f"ข้อมูล {len(filtered):,} รายการ · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
     trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.08)"))
-    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9", font={"color": "#59483b"}, yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eadfd3"})
+    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
     st.plotly_chart(trend, width="stretch")
-    st.download_button("Download filtered history", filtered[["Date", "Close", "Volume"]].to_csv(index=False).encode("utf-8"), "coffee-price-history.csv", "text/csv")
+    st.download_button("ดาวน์โหลดข้อมูลราคาที่เลือก", filtered[["Date", "Close", "Volume"]].to_csv(index=False).encode("utf-8"), "coffee-price-history.csv", "text/csv")
 
-elif view == "Model insights":
-    st.subheader("Model insights")
-    st.write("Scores below compare the three models on the held-out test observations.")
+elif view == "วิเคราะห์โมเดล":
+    st.subheader("ผลการวิเคราะห์โมเดล")
+    st.write("เปรียบเทียบความแม่นยำของโมเดลทั้งสามจากข้อมูลทดสอบ")
     st.dataframe(scores.rename(columns={"MAPE (%)": "MAPE (%)", "R2 Score": "R²"}), hide_index=True, width="stretch")
     left, right = st.columns(2)
-    left.metric("Lowest MAE", f"{best['MAE']:.3f}", str(best["Model"]))
-    right.metric("Highest R²", f"{best_r2['R2 Score']:.3f}", str(best_r2["Model"]))
-    st.info("Lower MAE, RMSE and MAPE indicate smaller prediction errors. R² closer to 1 indicates a stronger fit on this test set.")
+    left.metric("ค่า MAE ต่ำสุด", f"{best['MAE']:.3f}", str(best["Model"]))
+    right.metric("ค่า R² สูงสุด", f"{best_r2['R2 Score']:.3f}", str(best_r2["Model"]))
+    st.info("ค่า MAE, RMSE และ MAPE ที่ต่ำ หมายถึงความคลาดเคลื่อนน้อย ส่วนค่า R² ที่ใกล้ 1 หมายถึงโมเดลอธิบายข้อมูลทดสอบได้ดี")
 
 else:
-    st.subheader("Backtest: predicted vs. actual")
-    model = st.selectbox("Prediction model", scores["Model"].tolist(), index=scores["Model"].tolist().index(str(best["Model"])))
+    st.subheader("ทดสอบผลพยากรณ์เทียบราคาจริง")
+    model = st.selectbox("เลือกโมเดลพยากรณ์", scores["Model"].tolist(), index=scores["Model"].tolist().index(str(best["Model"])))
     selected_score = scores.loc[scores["Model"] == model].iloc[0]
-    st.caption(f"{len(predictions):,} test observations · {predictions['Date'].min():%d %b %Y} – {predictions['Date'].max():%d %b %Y}")
+    st.caption(f"ข้อมูลทดสอบ {len(predictions):,} รายการ · {predictions['Date'].min():%d %b %Y} – {predictions['Date'].max():%d %b %Y}")
     b1, b2, b3 = st.columns(3)
-    b1.metric("MAE", f"{selected_score['MAE']:.3f}")
-    b2.metric("RMSE", f"{selected_score['RMSE']:.3f}")
-    b3.metric("MAPE", f"{selected_score['MAPE (%)']:.2f}%")
+    b1.metric("ค่าคลาดเคลื่อนเฉลี่ย (MAE)", f"{selected_score['MAE']:.3f}")
+    b2.metric("รากที่สองของค่าเฉลี่ยกำลังสอง (RMSE)", f"{selected_score['RMSE']:.3f}")
+    b3.metric("เปอร์เซ็นต์ความคลาดเคลื่อน (MAPE)", f"{selected_score['MAPE (%)']:.2f}%")
     backtest = go.Figure()
     backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": "#6f4e37", "width": 2.4}))
     backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": "#c47a45", "width": 1.9, "dash": "dash"}))
-    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffdf9", font={"color": "#59483b"}, yaxis_title="Dataset price units", xaxis_title=None, yaxis={"gridcolor": "#eadfd3"}, legend={"orientation": "h", "y": 1.08, "x": 0})
+    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
     st.plotly_chart(backtest, width="stretch")
-    st.download_button("Download backtest data", predictions.to_csv(index=False).encode("utf-8"), "coffee-model-backtest.csv", "text/csv")
+    st.download_button("ดาวน์โหลดข้อมูลทดสอบ", predictions.to_csv(index=False).encode("utf-8"), "coffee-model-backtest.csv", "text/csv")
 
 st.divider()
-st.caption("Source: project coffee price dataset and held-out model predictions. Currency and price unit are not specified in the supplied data files.")
+st.caption("แหล่งข้อมูล: ชุดข้อมูลราคากาแฟและผลพยากรณ์ของโมเดล · ไฟล์ต้นทางไม่ได้ระบุสกุลเงินและหน่วยราคา")
 
+77:    "<style>:root { " + "; ".join(f"--{name}: {value}" for name, value in palette.items()) + " }</style>",
+144:        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg,
+147:        yaxis={"gridcolor": plot_grid, "title": "หน่วยราคาตามชุดข้อมูล", "zerolinecolor": plot_grid},
+170:    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
+195:    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
