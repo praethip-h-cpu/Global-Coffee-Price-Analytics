@@ -199,8 +199,3 @@ else:
 st.divider()
 st.caption("แหล่งข้อมูล: ชุดข้อมูลราคากาแฟและผลพยากรณ์ของโมเดล · ไฟล์ต้นทางไม่ได้ระบุสกุลเงินและหน่วยราคา")
 
-77:    "<style>:root { " + "; ".join(f"--{name}: {value}" for name, value in palette.items()) + " }</style>",
-144:        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg,
-147:        yaxis={"gridcolor": plot_grid, "title": "หน่วยราคาตามชุดข้อมูล", "zerolinecolor": plot_grid},
-170:    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
-195:    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
