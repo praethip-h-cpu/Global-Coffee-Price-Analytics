@@ -29,11 +29,14 @@ st.markdown(
       [data-testid="stMainMenu"] { display: none !important; }
       [data-testid="stMainBlockContainer"] { max-width: none; padding: 1rem clamp(1.25rem, 3vw, 3rem) 3rem; }
       .st-key-coffee_topbar { background: linear-gradient(105deg, #3b261c 0%, #5a3a28 100%); border: 1px solid #6d4b36; border-radius: 18px; box-shadow: 0 9px 25px rgba(42, 27, 18, .18); padding: .8rem 1.25rem; margin-bottom: 1.65rem; }
-      .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0; margin: 0; }
+      .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0 !important; margin: 0; }
       .topbar-brand { color: #fff8f0; font: 700 clamp(1.1rem, 1.65vw, 1.55rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stWidgetLabel"] { color: #eadbca; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
         align-items: center; justify-content: center; text-align: center; flex: 1 1 0; background: transparent; border: 1px solid transparent;
