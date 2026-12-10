@@ -14,10 +14,10 @@ st.set_page_config(
     page_title="ภาพรวมตลาดกาแฟ",
     page_icon="☕",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-dark_mode = st.sidebar.toggle("🌙 โหมดมืด", key="dark_mode")
+dark_mode = st.session_state.get("dark_mode", False)
 
 st.markdown(
     """
@@ -25,14 +25,20 @@ st.markdown(
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
       .stApp, [data-testid="stAppViewContainer"] { background: var(--cream); color: var(--espresso); }
       [data-testid="stHeader"] { background: transparent; }
-      [data-testid="stSidebar"] { background: linear-gradient(180deg, #3b261c 0%, #513627 100%); border-right: 1px solid #6d4b36; }
-      [data-testid="stSidebar"] * { color: #fbf5ed; }
-      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #d8c5b3; }
-      [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 6px; flex-wrap: wrap; }
+      [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none !important; }
+      [data-testid="stMainMenu"] { display: none !important; }
+      [data-testid="stMainBlockContainer"] { max-width: none; padding: 1rem clamp(1.25rem, 3vw, 3rem) 3rem; }
+      .st-key-coffee_topbar { background: linear-gradient(105deg, #3b261c 0%, #5a3a28 100%); border: 1px solid #6d4b36; border-radius: 18px; box-shadow: 0 9px 25px rgba(42, 27, 18, .18); padding: .8rem 1.25rem; margin-bottom: 1.65rem; }
+      .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0; margin: 0; }
+      .topbar-brand { color: #fff8f0; font: 700 clamp(1.1rem, 1.65vw, 1.55rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stWidgetLabel"] { color: #eadbca; }
+      .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
+      .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
+      [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
-        align-items: center; background: transparent; border: 1px solid transparent;
-        border-radius: 999px; color: var(--coffee); cursor: pointer; margin: 0; min-height: 40px;
-        padding: 0 17px; transition: background .18s ease, transform .18s ease;
+        align-items: center; justify-content: center; text-align: center; flex: 1 1 0; background: transparent; border: 1px solid transparent;
+        border-radius: 999px; color: var(--coffee); cursor: pointer; margin: 0; min-height: 44px;
+        padding: 0 12px; transition: background .18s ease, transform .18s ease;
       }
       [data-testid="stMain"] [data-testid="stRadioOption"]:hover {
         background: rgba(184, 115, 63, .10); border-color: transparent; transform: translateY(-1px);
@@ -46,12 +52,13 @@ st.markdown(
       [data-testid="stMain"] [data-testid="stRadioOption"] > div > div:first-child { display: none; }
       [data-testid="stMain"] [data-testid="stRadioOption"] > div { gap: 0; }
       h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; color: var(--espresso); }
-      h1 { padding-bottom: .15rem; }
+      h1 { padding-bottom: .15rem; font-size: clamp(2.3rem, 3.4vw, 3.2rem); }
+      h2 { font-size: clamp(1.45rem, 2vw, 1.9rem); }
       div[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--border); border-radius: 15px; padding: 17px 19px; box-shadow: 0 5px 18px rgba(76, 47, 31, .055); }
       div[data-testid="stMetricLabel"] { color: var(--muted); }
       div[data-testid="stMetricValue"] { color: var(--espresso); font-family: Manrope, sans-serif; }
       div[data-testid="stMetricDelta"] { color: var(--coffee); }
-      .eyebrow { color: var(--caramel); font: 11px monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: .35rem; }
+      .eyebrow { color: var(--caramel); font: 12px monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: .35rem; }
       .note { color: var(--muted); font-size: 12px; }
       [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
       [data-testid="stDownloadButton"] button, [data-testid="stBaseButton-secondary"] { border-radius: 9px; border-color: #cdb49c; color: var(--coffee); }
@@ -105,18 +112,20 @@ change_pct = change / float(prior["Close"]) * 100
 best = scores.iloc[0]
 best_r2 = scores.loc[scores["R2 Score"].idxmax()]
 
-with st.sidebar:
-    st.markdown("## ☕ Global Coffee Price Analytics")
-    st.caption("แดชบอร์ดวิเคราะห์ราคากาแฟทั่วโลก")
-    st.divider()
-    st.caption(f"ข้อมูลล่าสุด ณ {latest['Date']:%d %b %Y}")
-
-view = st.radio(
-    "เมนูหลัก",
-    ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
-    horizontal=True,
-    label_visibility="collapsed",
-)
+with st.container(key="coffee_topbar"):
+    brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
+    with brand_col:
+        st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
+        st.caption(f"แดชบอร์ดวิเคราะห์ราคากาแฟทั่วโลก · ข้อมูลถึง {latest['Date']:%d %b %Y}")
+    with menu_col:
+        view = st.radio(
+            "เมนูหลัก",
+            ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+    with mode_col:
+        st.toggle("โหมดมืด", key="dark_mode")
 
 st.markdown('<div class="eyebrow">วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน</div>', unsafe_allow_html=True)
 st.title("ภาพรวมตลาดกาแฟ")
@@ -141,7 +150,7 @@ if view == "ภาพรวม":
         hovertemplate="%{x|%d %b %Y}<br>Close: %{y:,.2f}<extra></extra>",
     ))
     chart.update_layout(
-        height=360, margin={"l": 0, "r": 10, "t": 15, "b": 0},
+        height=430, margin={"l": 0, "r": 10, "t": 15, "b": 0},
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg,
         font={"family": "DM Sans, sans-serif", "color": plot_text},
         xaxis={"showgrid": False, "title": None},
@@ -173,7 +182,7 @@ elif view == "แนวโน้มราคา":
     filtered = history[history["Date"].between(start, end)]
     st.caption(f"ข้อมูล {len(filtered):,} รายการ · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
     trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.08)"))
-    trend.update_layout(height=470, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
+    trend.update_layout(height=520, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
     st.plotly_chart(trend, width="stretch")
     st.download_button("ดาวน์โหลดข้อมูลราคาที่เลือก", filtered[["Date", "Close", "Volume"]].to_csv(index=False).encode("utf-8"), "coffee-price-history.csv", "text/csv")
 
@@ -198,7 +207,7 @@ else:
     backtest = go.Figure()
     backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": "#6f4e37", "width": 2.4}))
     backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": "#c47a45", "width": 1.9, "dash": "dash"}))
-    backtest.update_layout(height=430, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
+    backtest.update_layout(height=520, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
     st.plotly_chart(backtest, width="stretch")
     st.download_button("ดาวน์โหลดข้อมูลทดสอบ", predictions.to_csv(index=False).encode("utf-8"), "coffee-model-backtest.csv", "text/csv")
 
