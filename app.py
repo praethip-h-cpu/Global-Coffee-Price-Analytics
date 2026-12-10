@@ -28,20 +28,20 @@ st.markdown(
       [data-testid="stSidebar"] * { color: #fbf5ed; }
       [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #d8c5b3; }
       [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: 7px; }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label {
+      [data-testid="stSidebar"] [data-testid="stRadioOption"] {
         align-items: center; background: rgba(255, 253, 249, .045); border: 1px solid rgba(255, 253, 249, .10);
         border-radius: 11px; color: #eadbca; cursor: pointer; margin: 0; min-height: 43px;
         padding: 0 12px; transition: background .18s ease, border-color .18s ease, transform .18s ease;
       }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:hover {
+      [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
         background: rgba(255, 253, 249, .11); border-color: rgba(213, 177, 138, .48); transform: translateX(2px);
       }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) {
+      [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
         background: linear-gradient(100deg, #d5b18a, #c69768); border-color: #e3c6a5;
         box-shadow: 0 4px 12px rgba(24, 13, 8, .18); color: #352116; font-weight: 700;
       }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label > div:first-child { display: none; }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label p { font-size: 14px; margin: 0; }
+      [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] * { color: #352116; }
+      [data-testid="stSidebar"] [data-testid="stRadioOption"] p { font-size: 14px; margin: 0; }
       [data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] { color: #d5b18a; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
       h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; color: var(--espresso); }
       h1 { padding-bottom: .15rem; }
