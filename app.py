@@ -30,15 +30,15 @@ st.markdown(
       [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #d8c5b3; }
       [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: 7px; }
       [data-testid="stSidebar"] [data-testid="stRadioOption"] {
-        align-items: center; background: rgba(255, 253, 249, .045); border: 1px solid rgba(255, 253, 249, .10);
+        align-items: center; background: transparent; border: 1px solid transparent;
         border-radius: 11px; color: #eadbca; cursor: pointer; margin: 0; min-height: 43px;
         padding: 0 12px; transition: background .18s ease, border-color .18s ease, transform .18s ease;
       }
       [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
-        background: rgba(255, 253, 249, .11); border-color: rgba(213, 177, 138, .48); transform: translateX(2px);
+        background: rgba(255, 253, 249, .08); border-color: transparent; transform: translateX(2px);
       }
       [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
-        background: linear-gradient(100deg, #d5b18a, #c69768); border-color: #e3c6a5;
+        background: linear-gradient(100deg, #d5b18a, #c69768); border-color: transparent;
         box-shadow: 0 4px 12px rgba(24, 13, 8, .18); color: #352116; font-weight: 700;
       }
       [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] * { color: #352116; }
