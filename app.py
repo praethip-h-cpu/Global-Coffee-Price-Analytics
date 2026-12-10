@@ -106,8 +106,8 @@ best = scores.iloc[0]
 best_r2 = scores.loc[scores["R2 Score"].idxmax()]
 
 with st.sidebar:
-    st.markdown("## ☕ BEANSTONE")
-    st.caption("แดชบอร์ดวิเคราะห์ตลาดกาแฟ")
+    st.markdown("## ☕ Global Coffee Price Analytics")
+    st.caption("แดชบอร์ดวิเคราะห์ราคากาแฟทั่วโลก")
     st.divider()
     st.caption(f"ข้อมูลล่าสุด ณ {latest['Date']:%d %b %Y}")
 
