@@ -28,24 +28,23 @@ st.markdown(
       [data-testid="stSidebar"] { background: linear-gradient(180deg, #3b261c 0%, #513627 100%); border-right: 1px solid #6d4b36; }
       [data-testid="stSidebar"] * { color: #fbf5ed; }
       [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #d8c5b3; }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: 7px; }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"] {
+      [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 6px; flex-wrap: wrap; }
+      [data-testid="stMain"] [data-testid="stRadioOption"] {
         align-items: center; background: transparent; border: 1px solid transparent;
-        border-radius: 11px; color: #eadbca; cursor: pointer; margin: 0; min-height: 43px;
-        padding: 0 12px; transition: background .18s ease, border-color .18s ease, transform .18s ease;
+        border-radius: 999px; color: var(--coffee); cursor: pointer; margin: 0; min-height: 40px;
+        padding: 0 17px; transition: background .18s ease, transform .18s ease;
       }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
-        background: rgba(255, 253, 249, .08); border-color: transparent; transform: translateX(2px);
+      [data-testid="stMain"] [data-testid="stRadioOption"]:hover {
+        background: rgba(184, 115, 63, .10); border-color: transparent; transform: translateY(-1px);
       }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
+      [data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] {
         background: linear-gradient(100deg, #d5b18a, #c69768); border-color: transparent;
-        box-shadow: 0 4px 12px rgba(24, 13, 8, .18); color: #352116; font-weight: 700;
+        box-shadow: 0 4px 12px rgba(76, 47, 31, .12); color: #352116; font-weight: 700;
       }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] * { color: #352116; }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"] p { font-size: 14px; margin: 0; }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child { display: none; }
-      [data-testid="stSidebar"] [data-testid="stRadioOption"] > div { gap: 0; }
-      [data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] { color: #d5b18a; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      [data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] * { color: #352116; }
+      [data-testid="stMain"] [data-testid="stRadioOption"] p { font-size: 14px; margin: 0; }
+      [data-testid="stMain"] [data-testid="stRadioOption"] > div > div:first-child { display: none; }
+      [data-testid="stMain"] [data-testid="stRadioOption"] > div { gap: 0; }
       h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -0.035em; color: var(--espresso); }
       h1 { padding-bottom: .15rem; }
       div[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--border); border-radius: 15px; padding: 17px 19px; box-shadow: 0 5px 18px rgba(76, 47, 31, .055); }
@@ -109,13 +108,15 @@ best_r2 = scores.loc[scores["R2 Score"].idxmax()]
 with st.sidebar:
     st.markdown("## ☕ BEANSTONE")
     st.caption("แดชบอร์ดวิเคราะห์ตลาดกาแฟ")
-    view = st.radio(
-        "เมนูหลัก",
-        ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
-        label_visibility="visible",
-    )
     st.divider()
     st.caption(f"ข้อมูลล่าสุด ณ {latest['Date']:%d %b %Y}")
+
+view = st.radio(
+    "เมนูหลัก",
+    ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
+    horizontal=True,
+    label_visibility="collapsed",
+)
 
 st.markdown('<div class="eyebrow">วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน</div>', unsafe_allow_html=True)
 st.title("ภาพรวมตลาดกาแฟ")
