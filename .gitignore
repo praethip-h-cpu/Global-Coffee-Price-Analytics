@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+venv/
+.streamlit/secrets.toml
+.env
+*.py[cod]
+best_coffee_model.joblib
+latest_forecast.csv
+features.json
+index.html
+
