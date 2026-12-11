@@ -44,7 +44,7 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { align-items: center !important; }
       .st-key-coffee_topbar [data-testid="stElementContainer"] { width: 100% !important; min-width: 0 !important; }
       .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0 !important; margin: 0; }
-      .topbar-brand { color: #fff8f0; font: 700 clamp(1.1rem, 1.65vw, 1.55rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+      .topbar-brand { color: #fff8f0; font: 700 clamp(1.28rem, 2.15vw, 1.85rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stWidgetLabel"], .st-key-coffee_topbar [data-testid="stWidgetLabel"] * { color: #eadbca !important; }
       .st-key-coffee_topbar [data-testid="stToggle"], .st-key-coffee_topbar [data-testid="stCheckbox"] { min-width: max-content; }
       .st-key-coffee_topbar [data-testid="stToggle"] label, .st-key-coffee_topbar [data-testid="stCheckbox"] label { white-space: nowrap; font-weight: 600; }
