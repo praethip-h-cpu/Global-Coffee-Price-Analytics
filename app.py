@@ -59,6 +59,11 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stRadioOption"] p { white-space: nowrap; font-size: 14px; margin: 0; }
       .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
+      .st-key-history_range [data-testid="stElementContainer"] { width: max-content !important; max-width: 100%; }
+      .st-key-history_range [data-testid="stRadio"], .st-key-history_range [data-testid="stRadioGroup"] { width: max-content !important; max-width: 100%; }
+      .st-key-history_range [data-testid="stRadioGroup"] { gap: 6px; padding: 5px; background: var(--paper); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 3px 10px rgba(76, 47, 31, .06); }
+      .st-key-history_range [data-testid="stRadioGroup"] > div { flex: 0 0 auto !important; width: auto !important; }
+      .st-key-history_range [data-testid="stRadioOption"] { flex: 0 0 auto !important; width: 86px !important; min-height: 40px; padding: 0 10px; }
       @media (max-width: 960px) {
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: none; }
@@ -175,7 +180,8 @@ if view == "ภาพรวม":
 
     st.subheader("ประวัติราคากาแฟ")
     periods = {"3 เดือน": 90, "1 ปี": 365, "ทั้งหมด": None}
-    period_label = st.radio("Date range", list(periods), horizontal=True, label_visibility="collapsed")
+    with st.container(key="history_range"):
+        period_label = st.radio("Date range", list(periods), horizontal=True, label_visibility="collapsed")
     cutoff = None if periods[period_label] is None else latest["Date"] - pd.Timedelta(days=periods[period_label])
     chart_data = history if cutoff is None else history[history["Date"] >= cutoff]
     chart = go.Figure()
