@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 with st.container(key="coffee_topbar"):
-    brand_col, menu_col, mode_col = st.columns([3.5, 7.8, 1.8], gap="small")
+    brand_col, menu_col, mode_col = st.columns([4.5, 7.2, 1.8], gap="small")
     with brand_col:
         st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
     with menu_col:
