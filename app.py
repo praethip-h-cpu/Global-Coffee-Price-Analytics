@@ -78,9 +78,9 @@ st.markdown(
       h1 { padding-bottom: .15rem; font-size: clamp(2.3rem, 3.4vw, 3.2rem); }
       h2 { font-size: clamp(1.45rem, 2vw, 1.9rem); }
       div[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--border); border-radius: 15px; padding: 17px 19px; box-shadow: 0 5px 18px rgba(76, 47, 31, .055); }
-      div[data-testid="stMetricLabel"] { color: var(--muted); }
+      label[data-testid="stMetricLabel"], label[data-testid="stMetricLabel"] * { color: var(--muted) !important; }
       div[data-testid="stMetricValue"] { color: var(--espresso); font-family: Manrope, sans-serif; }
-      div[data-testid="stMetricDelta"] { color: var(--coffee); }
+      div[data-testid="stMetricDelta"], div[data-testid="stMetricDelta"] * { color: var(--coffee) !important; background: transparent !important; }
       .eyebrow { color: var(--caramel); font: 12px monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: .35rem; }
       .note { color: var(--muted); font-size: 12px; }
       [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
@@ -154,7 +154,7 @@ if view == "ภาพรวม":
     chart = go.Figure()
     chart.add_trace(go.Scatter(
         x=chart_data["Date"], y=chart_data["Close"], mode="lines", name="Closing price",
-        line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.10)",
+        line={"color": palette["coffee"], "width": 2.5}, fill="tozeroy", fillcolor="rgba(223,185,144,.12)" if dark_mode else "rgba(111,78,55,.10)",
         hovertemplate="%{x|%d %b %Y}<br>Close: %{y:,.2f}<extra></extra>",
     ))
     chart.update_layout(
@@ -189,7 +189,7 @@ elif view == "แนวโน้มราคา":
         start = end = pd.Timestamp(selected_dates)
     filtered = history[history["Date"].between(start, end)]
     st.caption(f"ข้อมูล {len(filtered):,} รายการ · {filtered['Date'].min():%d %b %Y} – {filtered['Date'].max():%d %b %Y}")
-    trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": "#6f4e37", "width": 2.5}, fill="tozeroy", fillcolor="rgba(111,78,55,.08)"))
+    trend = go.Figure(go.Scatter(x=filtered["Date"], y=filtered["Close"], mode="lines", name="Closing price", line={"color": palette["coffee"], "width": 2.5}, fill="tozeroy", fillcolor="rgba(223,185,144,.10)" if dark_mode else "rgba(111,78,55,.08)"))
     trend.update_layout(height=520, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid})
     st.plotly_chart(trend, width="stretch")
     st.download_button("ดาวน์โหลดข้อมูลราคาที่เลือก", filtered[["Date", "Close", "Volume"]].to_csv(index=False).encode("utf-8"), "coffee-price-history.csv", "text/csv")
@@ -213,8 +213,8 @@ else:
     b2.metric("รากที่สองของค่าเฉลี่ยกำลังสอง (RMSE)", f"{selected_score['RMSE']:.3f}")
     b3.metric("เปอร์เซ็นต์ความคลาดเคลื่อน (MAPE)", f"{selected_score['MAPE (%)']:.2f}%")
     backtest = go.Figure()
-    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": "#6f4e37", "width": 2.4}))
-    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": "#c47a45", "width": 1.9, "dash": "dash"}))
+    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions["Actual_Price"], mode="lines", name="Actual close", line={"color": palette["coffee"], "width": 2.4}))
+    backtest.add_trace(go.Scatter(x=predictions["Date"], y=predictions[model], mode="lines", name=model, line={"color": palette["caramel"], "width": 1.9, "dash": "dash"}))
     backtest.update_layout(height=520, margin={"l": 0, "r": 10, "t": 20, "b": 0}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=plot_bg, font={"color": plot_text}, yaxis_title="หน่วยราคาตามชุดข้อมูล", xaxis_title=None, yaxis={"gridcolor": plot_grid}, legend={"orientation": "h", "y": 1.08, "x": 0})
     st.plotly_chart(backtest, width="stretch")
     st.download_button("ดาวน์โหลดข้อมูลทดสอบ", predictions.to_csv(index=False).encode("utf-8"), "coffee-model-backtest.csv", "text/csv")
