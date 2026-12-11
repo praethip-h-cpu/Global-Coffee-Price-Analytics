@@ -45,7 +45,7 @@ st.markdown(
       .st-key-coffee_topbar { background: linear-gradient(105deg, #3b261c 0%, #5a3a28 100%); border: 1px solid #6d4b36; border-radius: 18px; box-shadow: 0 9px 25px rgba(42, 27, 18, .18); padding: .8rem 1.25rem; margin-bottom: 1.65rem; }
       .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0 !important; margin: 0; }
       .topbar-brand { color: #fff8f0; font: 700 clamp(1.1rem, 1.65vw, 1.55rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
-      .st-key-coffee_topbar [data-testid="stWidgetLabel"] { color: #eadbca; }
+      .st-key-coffee_topbar [data-testid="stWidgetLabel"], .st-key-coffee_topbar [data-testid="stWidgetLabel"] * { color: #eadbca !important; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; }
@@ -78,6 +78,7 @@ st.markdown(
       h1 { padding-bottom: .15rem; font-size: clamp(2.3rem, 3.4vw, 3.2rem); }
       h2 { font-size: clamp(1.45rem, 2vw, 1.9rem); }
       div[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--border); border-radius: 15px; padding: 17px 19px; box-shadow: 0 5px 18px rgba(76, 47, 31, .055); }
+      [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] * { color: var(--muted) !important; }
       label[data-testid="stMetricLabel"], label[data-testid="stMetricLabel"] * { color: var(--muted) !important; }
       div[data-testid="stMetricValue"] { color: var(--espresso); font-family: Manrope, sans-serif; }
       div[data-testid="stMetricDelta"], div[data-testid="stMetricDelta"] * { color: var(--coffee) !important; background: transparent !important; }
