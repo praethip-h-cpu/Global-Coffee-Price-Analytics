@@ -170,9 +170,16 @@ change_pct = change / float(prior["Close"]) * 100
 best = scores.iloc[0]
 best_r2 = scores.loc[scores["R2 Score"].idxmax()]
 
-st.markdown('<div class="eyebrow">วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน</div>', unsafe_allow_html=True)
-st.title("ภาพรวมตลาดกาแฟ")
-st.caption("ติดตามราคา แนวโน้ม และผลการประเมินโมเดลพยากรณ์")
+page_headers = {
+    "ภาพรวม": ("วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน", "ภาพรวมตลาดกาแฟ", "ติดตามราคา แนวโน้ม และผลการประเมินโมเดลพยากรณ์"),
+    "แนวโน้มราคา": ("วิเคราะห์ตลาดกาแฟ · แนวโน้ม", "แนวโน้มราคากาแฟ", "ดูการเปลี่ยนแปลงราคาตามช่วงเวลาที่เลือก"),
+    "วิเคราะห์โมเดล": ("วิเคราะห์ตลาดกาแฟ · ประสิทธิภาพโมเดล", "วิเคราะห์โมเดล", "เปรียบเทียบผลและตัวชี้วัดของโมเดลพยากรณ์"),
+    "ทดสอบย้อนหลัง": ("วิเคราะห์ตลาดกาแฟ · ทดสอบย้อนหลัง", "ทดสอบย้อนหลัง", "เทียบราคาจริงกับผลพยากรณ์ของโมเดลที่เลือก"),
+}
+eyebrow, page_title, page_description = page_headers[view]
+st.markdown(f'<div class="eyebrow">{eyebrow}</div>', unsafe_allow_html=True)
+st.title(page_title)
+st.caption(page_description)
 
 if view == "ภาพรวม":
     k1, k2, k3, k4 = st.columns(4)
@@ -211,7 +218,6 @@ if view == "ภาพรวม":
     )
 
 elif view == "แนวโน้มราคา":
-    st.subheader("แนวโน้มราคากาแฟ")
     min_date, max_date = history["Date"].min().date(), history["Date"].max().date()
     selected_dates = st.date_input("เลือกช่วงวันที่", value=(max(min_date, max_date - pd.Timedelta(days=365)), max_date), min_value=min_date, max_value=max_date)
     if isinstance(selected_dates, tuple):
@@ -240,7 +246,6 @@ elif view == "วิเคราะห์โมเดล":
     st.info("ค่า MAE, RMSE และ MAPE ที่ต่ำ หมายถึงความคลาดเคลื่อนน้อย ส่วนค่า R² ที่ใกล้ 1 หมายถึงโมเดลอธิบายข้อมูลทดสอบได้ดี")
 
 else:
-    st.subheader("ทดสอบผลพยากรณ์เทียบราคาจริง")
     model = st.selectbox("เลือกโมเดลพยากรณ์", scores["Model"].tolist(), index=scores["Model"].tolist().index(str(best["Model"])))
     selected_score = scores.loc[scores["Model"] == model].iloc[0]
     st.caption(f"ข้อมูลทดสอบ {len(predictions):,} รายการ · {predictions['Date'].min():%d %b %Y} – {predictions['Date'].max():%d %b %Y}")
