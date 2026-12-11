@@ -17,9 +17,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-def switch_theme():
-    st.session_state.dark_mode = not st.session_state.get("dark_mode", False)
-
 with st.container(key="coffee_topbar"):
     brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
     with brand_col:
@@ -34,7 +31,9 @@ with st.container(key="coffee_topbar"):
     with mode_col:
         st.session_state.setdefault("dark_mode", False)
         mode_label = "☀️ โหมดสว่าง" if st.session_state.dark_mode else "🌙 โหมดมืด"
-        st.button(mode_label, key="theme_mode_button", on_click=switch_theme, use_container_width=True)
+        if st.button(mode_label, key="theme_mode_button", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
         dark_mode = st.session_state.dark_mode
 
 st.markdown(
