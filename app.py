@@ -70,9 +70,15 @@ st.markdown(
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { grid-column: 2; grid-row: 1; width: auto !important; min-width: 0; }
       }
       @media (max-width: 620px) {
+        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: stretch; overflow: visible; }
+        .st-key-coffee_topbar [data-testid="stRadioGroup"] > div { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] { width: 100% !important; flex: 1 1 0; min-width: 0; padding: 0 3px; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] p { font-size: 12px; }
+      }
+      @media (max-width: 400px) {
         .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
         .st-key-coffee_topbar [data-testid="stRadioGroup"] > div { flex: 0 0 auto !important; width: auto !important; min-width: max-content !important; }
-        .st-key-coffee_topbar [data-testid="stRadioOption"] { width: auto !important; flex: 0 0 auto; min-width: max-content; padding: 0 12px; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] { width: auto !important; flex: 0 0 auto; min-width: max-content; padding: 0 10px; }
       }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
