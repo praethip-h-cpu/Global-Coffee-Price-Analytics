@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 with st.container(key="coffee_topbar"):
-    brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
+    brand_col, menu_col, mode_col = st.columns([3.0, 8.2, 1.8], gap="small")
     with brand_col:
         st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
     with menu_col:
@@ -47,11 +47,12 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stWidgetLabel"], .st-key-coffee_topbar [data-testid="stWidgetLabel"] * { color: #eadbca !important; }
       .st-key-coffee_topbar [data-testid="stToggle"], .st-key-coffee_topbar [data-testid="stCheckbox"] { min-width: max-content; }
       .st-key-coffee_topbar [data-testid="stToggle"] label, .st-key-coffee_topbar [data-testid="stCheckbox"] label { white-space: nowrap; font-weight: 600; }
-      .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
-      .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 999px; cursor: pointer; transition: background .18s ease; }
+      .st-key-coffee_topbar [data-testid="stCheckbox"] label:hover { background: rgba(255, 248, 240, .12); }
+      .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; margin: 0; }
       .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: translateY(6px); }
-      .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: nowrap; }
-      .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; flex: 0 0 auto; min-height: 44px; padding: 0 15px; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: stretch; align-items: center; gap: 8px; flex-wrap: nowrap; width: 100%; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 10px; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] p { white-space: nowrap; font-size: 14px; margin: 0; }
       .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
@@ -59,6 +60,7 @@ st.markdown(
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: none; }
         .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] { flex: 0 0 auto; min-width: max-content; }
         .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"]::-webkit-scrollbar { display: none; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { grid-column: 1 / -1; grid-row: 2; width: auto !important; min-width: 0; }
