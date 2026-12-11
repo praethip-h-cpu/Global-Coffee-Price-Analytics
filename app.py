@@ -65,6 +65,8 @@ st.markdown(
       .st-key-history_range [data-testid="stRadioGroup"] > div { flex: 0 0 auto !important; width: auto !important; }
       .st-key-history_range [data-testid="stRadioOption"] { flex: 0 0 auto !important; width: 86px !important; min-height: 40px; padding: 0 10px; }
       .st-key-history_range [data-testid="stRadioOption"] > div { display: flex; width: 100%; box-sizing: border-box; justify-content: center !important; }
+      .st-key-history_range [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] { flex: 1 1 auto; display: flex; justify-content: center !important; margin: 0 auto; }
+      .st-key-history_range [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p { width: 100%; text-align: center !important; }
       @media (max-width: 960px) {
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: none; }
