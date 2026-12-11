@@ -29,9 +29,7 @@ with st.container(key="coffee_topbar"):
             label_visibility="collapsed",
         )
     with mode_col:
-        st.toggle("โหมดมืด", key="dark_mode")
-
-dark_mode = st.session_state.get("dark_mode", False)
+        dark_mode = st.toggle("โหมดมืด", key="dark_mode")
 
 st.markdown(
     """
@@ -51,7 +49,7 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
-      @media (max-width: 680px) {
+      @media (max-width: 960px) {
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { grid-column: 1 / -1; grid-row: 2; width: auto !important; min-width: 0; }
