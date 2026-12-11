@@ -29,12 +29,11 @@ with st.container(key="coffee_topbar"):
             label_visibility="collapsed",
         )
     with mode_col:
-        st.session_state.setdefault("dark_mode", False)
-        mode_label = "☀️ โหมดสว่าง" if st.session_state.dark_mode else "🌙 โหมดมืด"
-        if st.button(mode_label, key="theme_mode_button", use_container_width=True):
-            st.session_state.dark_mode = not st.session_state.dark_mode
-            st.rerun()
-        dark_mode = st.session_state.dark_mode
+        theme_choice = st.radio(
+            "ธีม", ["☀️ สว่าง", "🌙 มืด"], horizontal=True,
+            label_visibility="collapsed", key="theme_choice",
+        )
+        dark_mode = theme_choice == "🌙 มืด"
 
 st.markdown(
     """
