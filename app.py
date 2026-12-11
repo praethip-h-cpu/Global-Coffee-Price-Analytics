@@ -91,7 +91,7 @@ st.markdown(
       }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
-        align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; background: transparent; border: 1px solid transparent;
+        display: flex !important; align-items: center !important; justify-content: center; text-align: center; flex: 0 0 auto; background: transparent; border: 1px solid transparent;
         border-radius: 999px; color: var(--coffee); cursor: pointer; margin: 0; min-height: 44px;
         padding: 0 12px; transition: background .18s ease, transform .18s ease;
       }
