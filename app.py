@@ -64,7 +64,7 @@ st.markdown(
       .st-key-history_range [data-testid="stRadioGroup"] { gap: 6px; padding: 5px; background: var(--paper); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 3px 10px rgba(76, 47, 31, .06); }
       .st-key-history_range [data-testid="stRadioGroup"] > div { flex: 0 0 auto !important; width: auto !important; }
       .st-key-history_range [data-testid="stRadioOption"] { flex: 0 0 auto !important; width: 86px !important; min-height: 40px; padding: 0 10px; }
-      .st-key-history_range [data-testid="stRadioOption"] > div { display: flex; width: 100%; box-sizing: border-box; justify-content: center !important; }
+      .st-key-history_range [data-testid="stRadioOption"] > div { display: flex; width: 100%; height: 100%; box-sizing: border-box; align-items: center !important; justify-content: center !important; }
       .st-key-history_range [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] { flex: 1 1 auto; display: flex; justify-content: center !important; margin: 0 auto; }
       .st-key-history_range [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p { width: 100%; text-align: center !important; }
       @media (max-width: 960px) {
