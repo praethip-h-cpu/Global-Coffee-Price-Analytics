@@ -17,6 +17,20 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+with st.container(key="coffee_topbar"):
+    brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
+    with brand_col:
+        st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
+    with menu_col:
+        view = st.radio(
+            "เมนูหลัก",
+            ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+    with mode_col:
+        st.toggle("โหมดมืด", key="dark_mode")
+
 dark_mode = st.session_state.get("dark_mode", False)
 
 st.markdown(
@@ -120,20 +134,6 @@ change = float(latest["Close"] - prior["Close"])
 change_pct = change / float(prior["Close"]) * 100
 best = scores.iloc[0]
 best_r2 = scores.loc[scores["R2 Score"].idxmax()]
-
-with st.container(key="coffee_topbar"):
-    brand_col, menu_col, mode_col = st.columns([3.2, 7.2, 1.6], gap="small")
-    with brand_col:
-        st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
-    with menu_col:
-        view = st.radio(
-            "เมนูหลัก",
-            ["ภาพรวม", "แนวโน้มราคา", "วิเคราะห์โมเดล", "ทดสอบย้อนหลัง"],
-            horizontal=True,
-            label_visibility="collapsed",
-        )
-    with mode_col:
-        st.toggle("โหมดมืด", key="dark_mode")
 
 st.markdown('<div class="eyebrow">วิเคราะห์ตลาดกาแฟ · รายงานประจำวัน</div>', unsafe_allow_html=True)
 st.title("ภาพรวมตลาดกาแฟ")
