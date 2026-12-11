@@ -38,26 +38,32 @@ st.markdown(
       .stApp, [data-testid="stAppViewContainer"] { background: var(--cream); color: var(--espresso); }
       [data-testid="stHeader"] { background: transparent; }
       [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none !important; }
-      [data-testid="stMainMenu"] { display: none !important; }
+      [data-testid="stMainMenu"], [data-testid="stToolbar"] { display: none !important; }
       [data-testid="stMainBlockContainer"] { max-width: none; padding: 1rem clamp(1.25rem, 3vw, 3rem) 3rem; }
       .st-key-coffee_topbar { background: linear-gradient(105deg, #3b261c 0%, #5a3a28 100%); border: 1px solid #6d4b36; border-radius: 18px; box-shadow: 0 9px 25px rgba(42, 27, 18, .18); padding: .8rem 1.25rem; margin-bottom: 1.65rem; }
       .st-key-coffee_topbar [data-testid="stMarkdownContainer"] p { color: #d9c4b0 !important; margin: 0; }
       .topbar-brand { color: #fff8f0; font: 700 clamp(1.1rem, 1.65vw, 1.55rem) Manrope, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stWidgetLabel"], .st-key-coffee_topbar [data-testid="stWidgetLabel"] * { color: #eadbca !important; }
+      .st-key-coffee_topbar [data-testid="stToggle"] { min-width: max-content; }
+      .st-key-coffee_topbar [data-testid="stToggle"] label { white-space: nowrap; font-weight: 600; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
-      .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; }
+      .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: nowrap; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; flex: 0 0 auto; min-height: 44px; padding: 0 15px; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stRadioOption"] p { white-space: nowrap; font-size: 14px; margin: 0; }
       .st-key-coffee_topbar [data-testid="stRadioOption"]:hover { color: #fff8f0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"], .st-key-coffee_topbar [data-testid="stRadioOption"][data-selected="true"] * { color: #352116 !important; }
       @media (max-width: 960px) {
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
+        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"]::-webkit-scrollbar { display: none; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { grid-column: 1 / -1; grid-row: 2; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { grid-column: 2; grid-row: 1; width: auto !important; min-width: 0; }
       }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
-        align-items: center; justify-content: center; text-align: center; flex: 1 1 0; background: transparent; border: 1px solid transparent;
+        align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; background: transparent; border: 1px solid transparent;
         border-radius: 999px; color: var(--coffee); cursor: pointer; margin: 0; min-height: 44px;
         padding: 0 12px; transition: background .18s ease, transform .18s ease;
       }
