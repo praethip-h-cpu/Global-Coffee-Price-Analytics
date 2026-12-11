@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 with st.container(key="coffee_topbar"):
-    brand_col, menu_col, mode_col = st.columns([3.0, 8.2, 1.8], gap="small")
+    brand_col, menu_col, mode_col = st.columns([3.5, 7.8, 1.8], gap="small")
     with brand_col:
         st.markdown('<div class="topbar-brand">☕ Global Coffee Price Analytics</div>', unsafe_allow_html=True)
     with menu_col:
@@ -51,6 +51,7 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stCheckbox"] label:hover { background: rgba(255, 248, 240, .12); }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; margin: 0; }
       .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: translateY(6px); }
+      .st-key-coffee_topbar [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { width: 100%; }
       .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: stretch; align-items: center; gap: 8px; flex-wrap: nowrap; width: 100%; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 10px; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] p { white-space: nowrap; font-size: 14px; margin: 0; }
@@ -59,12 +60,16 @@ st.markdown(
       @media (max-width: 960px) {
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .65rem; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: none; }
-        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-        .st-key-coffee_topbar [data-testid="stRadioOption"] { flex: 0 0 auto; min-width: max-content; }
+        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: space-between; overflow: visible; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] { flex: 1 1 0; min-width: 0; padding: 0 8px; }
         .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"]::-webkit-scrollbar { display: none; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { grid-column: 1 / -1; grid-row: 2; width: auto !important; min-width: 0; }
         .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { grid-column: 2; grid-row: 1; width: auto !important; min-width: 0; }
+      }
+      @media (max-width: 620px) {
+        .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+        .st-key-coffee_topbar [data-testid="stRadioOption"] { flex: 0 0 auto; min-width: max-content; padding: 0 12px; }
       }
       [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] { gap: 5px; flex-wrap: nowrap; justify-content: center; align-items: center; width: 100%; }
       [data-testid="stMain"] [data-testid="stRadioOption"] {
