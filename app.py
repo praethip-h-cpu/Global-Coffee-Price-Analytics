@@ -51,7 +51,7 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stCheckbox"] label:hover { background: rgba(255, 248, 240, .12); }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; margin: 0; }
       .st-key-coffee_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"] { transform: translateY(6px); }
-      .st-key-coffee_topbar [data-testid="stColumn"]:nth-child(2) [data-testid="stRadio"], .st-key-coffee_topbar [data-testid="stRadioGroup"] { width: 100% !important; max-width: none !important; }
+      .st-key-coffee_topbar [data-testid="stRadio"], .st-key-coffee_topbar [data-testid="stRadioGroup"] { width: 100% !important; max-width: none !important; }
       .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: stretch; align-items: center; gap: 8px; flex-wrap: nowrap; width: 100% !important; }
       .st-key-coffee_topbar [data-testid="stRadioGroup"] > div { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; display: flex !important; justify-content: center; flex: 1 1 0; width: 100% !important; box-sizing: border-box; min-width: 0; min-height: 44px; padding: 0 10px; white-space: nowrap; }
