@@ -110,6 +110,8 @@ st.markdown(
       .note { color: var(--muted); font-size: 12px; }
       [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
       [data-testid="stDownloadButton"] button, [data-testid="stBaseButton-secondary"] { border-radius: 9px; border-color: #cdb49c; color: var(--coffee); }
+      [data-testid="stDownloadButton"] button { background: var(--paper) !important; border-color: var(--border) !important; color: var(--espresso) !important; font-weight: 700; }
+      [data-testid="stDownloadButton"] button * { color: var(--espresso) !important; }
       [data-testid="stDownloadButton"] button:hover, [data-testid="stBaseButton-secondary"]:hover { border-color: var(--caramel); color: var(--espresso); }
       [data-testid="stRadio"] label { color: var(--coffee); }
     </style>
