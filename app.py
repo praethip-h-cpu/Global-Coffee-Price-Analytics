@@ -29,7 +29,12 @@ with st.container(key="coffee_topbar"):
             label_visibility="collapsed",
         )
     with mode_col:
-        dark_mode = st.toggle("โหมดมืด", key="dark_mode")
+        st.session_state.setdefault("dark_mode", False)
+        mode_label = "☀️ โหมดสว่าง" if st.session_state.dark_mode else "🌙 โหมดมืด"
+        if st.button(mode_label, key="theme_mode_button", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+        dark_mode = st.session_state.dark_mode
 
 st.markdown(
     """
@@ -48,6 +53,8 @@ st.markdown(
       .st-key-coffee_topbar [data-testid="stToggle"] label, .st-key-coffee_topbar [data-testid="stCheckbox"] label { white-space: nowrap; font-weight: 600; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] label { color: #fbf5ed; }
       .st-key-coffee_topbar [data-testid="stCheckbox"] p { color: #fbf5ed; font-weight: 600; white-space: nowrap; }
+      .st-key-coffee_topbar [data-testid="stBaseButton-secondary"] { background: #d5b18a; border: 0; color: #352116 !important; font-weight: 700; min-height: 42px; white-space: nowrap; box-shadow: 0 3px 9px rgba(35, 20, 12, .18); }
+      .st-key-coffee_topbar [data-testid="stBaseButton-secondary"]:hover { background: #e2c5a4; border: 0; color: #352116 !important; }
       .st-key-coffee_topbar [data-testid="stRadio"] [role="radiogroup"] { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: nowrap; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] { color: #eadbca !important; flex: 0 0 auto; min-height: 44px; padding: 0 15px; white-space: nowrap; }
       .st-key-coffee_topbar [data-testid="stRadioOption"] p { white-space: nowrap; font-size: 14px; margin: 0; }
