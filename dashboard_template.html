@@ -1,0 +1,1169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Coffee Price Analytics</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+
+    try {
+      if (localStorage.getItem('coffee_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (error) {
+      console.warn('Theme preference is unavailable.');
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      transition: background-color .3s ease, color .3s ease;
+    }
+
+    .light-bg-canvas {
+      background: linear-gradient(135deg, #F7F1EB 0%, #F3EAE0 50%, #EFE5DC 100%);
+    }
+
+    .dark .light-bg-canvas {
+      background: linear-gradient(135deg, #1E1611 0%, #241A14 50%, #1A130E 100%);
+    }
+
+    .coffee-card {
+      background: rgba(252,249,245,.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #EADFD5;
+      box-shadow: 0 8px 28px -6px rgba(74,51,33,.06);
+      border-radius: 16px;
+      transition: all .25s ease;
+    }
+
+    .coffee-card:hover {
+      box-shadow: 0 12px 32px -6px rgba(74,51,33,.1);
+    }
+
+    .dark .coffee-card {
+      background: rgba(42,31,24,.9);
+      border: 1px solid rgba(138,102,74,.25);
+      box-shadow: 0 10px 30px -6px rgba(0,0,0,.35);
+    }
+
+    .forecast-banner {
+      background: linear-gradient(135deg, rgba(250,241,228,.95) 0%, rgba(243,225,202,.92) 100%);
+      border: 1.5px solid #C89B6E;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px -6px rgba(140,88,50,.12);
+    }
+
+    .dark .forecast-banner {
+      background: linear-gradient(135deg, rgba(58,41,29,.95) 0%, rgba(45,32,23,.92) 100%);
+      border: 1.5px solid #9E6B43;
+    }
+
+    .hero-coffee-overlay {
+      mask-image: radial-gradient(ellipse 78% 92% at 85% 28%, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.4) 58%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 78% 92% at 85% 28%, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.4) 58%, transparent 85%);
+    }
+
+    .progress-fill {
+      transition: width .6s cubic-bezier(.22,1,.36,1);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234A3321' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .75rem center;
+      background-size: 14px;
+    }
+
+    .dark select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E6D8CC' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+
+    .sidebar-beans-mask {
+      mask-image: linear-gradient(to top, rgba(0,0,0,.95) 35%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.95) 35%, transparent 100%);
+    }
+
+    .nav-item.active {
+      background: #6B4C35;
+      color: white;
+      font-weight: 700;
+    }
+
+    .dark .nav-item.active {
+      background: #8C5832;
+    }
+
+    .tf-btn.active {
+      background: #5E422C;
+      color: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,.15);
+    }
+
+    .dark .tf-btn.active {
+      background: #8C5832;
+      color: white;
+    }
+  </style>
+</head>
+
+<body class="light-bg-canvas text-[#231810] dark:text-[#F5ECE4] min-h-screen flex flex-col lg:flex-row antialiased">
+
+  <!-- SIDEBAR -->
+  <aside class="w-full lg:w-[245px] bg-[#4A3321] text-[#F5ECE4] flex flex-col justify-between shrink-0 relative overflow-hidden select-none">
+
+    <div class="relative z-10">
+      <div class="pt-7 pb-6 px-5 flex flex-col items-center text-center">
+        <div class="mb-2.5">
+          <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+            <defs>
+              <linearGradient id="beanGrad" x1="10" y1="6" x2="38" y2="42">
+                <stop offset="0%" stop-color="#DFB286"/>
+                <stop offset="48%" stop-color="#A56E46"/>
+                <stop offset="100%" stop-color="#613D23"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="24" cy="24" rx="14.5" ry="19" transform="rotate(30 24 24)" fill="url(#beanGrad)"/>
+            <path d="M31 9.5C26 16 26.8 22.8 22.8 28.2C19.5 32.8 16.5 35.8 16.5 38.5" stroke="#362112" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h1 class="text-[16px] font-extrabold tracking-[.06em] text-[#FAF3EC] leading-snug">
+          GLOBAL COFFEE<br>PRICE ANALYTICS
+        </h1>
+        <p class="text-[11px] text-[#CBB8A6] mt-1 font-medium">Market Intelligence</p>
+      </div>
+
+      <nav class="mt-2 pr-3 space-y-1.5">
+        <button data-nav="overview" onclick="switchView('overview')" class="nav-item active w-full flex items-center gap-3.5 pl-6 pr-4 py-3 rounded-r-xl text-[13.5px]">
+          <span>⌂</span><span>Overview</span>
+        </button>
+
+        <button data-nav="trends" onclick="switchView('trends')" class="nav-item w-full flex items-center gap-3.5 pl-6 pr-4 py-3 rounded-r-xl text-[13.5px] text-[#DFD1C5] hover:text-white hover:bg-[#5B3F2B]/60">
+          <span>↗</span><span>Market Trends</span>
+        </button>
+
+        <button data-nav="insights" onclick="switchView('insights')" class="nav-item w-full flex items-center gap-3.5 pl-6 pr-4 py-3 rounded-r-xl text-[13.5px] text-[#DFD1C5] hover:text-white hover:bg-[#5B3F2B]/60">
+          <span>▥</span><span>Model Insights</span>
+        </button>
+
+        <button data-nav="forecasting" onclick="switchView('forecasting')" class="nav-item w-full flex items-center gap-3.5 pl-6 pr-4 py-3 rounded-r-xl text-[13.5px] text-[#DFD1C5] hover:text-white hover:bg-[#5B3F2B]/60">
+          <span>▦</span><span class="text-left">Forecasting &amp; Backtesting</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="relative pt-10">
+      <div class="px-6 relative z-10 pb-28">
+        <div class="border-t border-[#6A4D37]/70 pt-4">
+          <div class="flex items-start gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#6A9955] mt-1 shrink-0"></span>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#EFE4D8]">Dataset updated</div>
+              <div id="sidebarUpdatedDate" class="text-[11.5px] text-[#BFA995] mt-0.5">--</div>
+              <div class="text-[10px] text-[#BFA995] mt-1">Historical CSV data</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="absolute bottom-0 left-0 right-0 h-32 pointer-events-none sidebar-beans-mask overflow-hidden">
+        <svg viewBox="0 0 240 145" class="w-full h-full" fill="none">
+          <path d="M-10 85 Q45 55 95 95 T165 145 L-10 145 Z" fill="#8C6D4F"/>
+          <g fill="#4A2C18">
+            <ellipse cx="100" cy="55" rx="11" ry="7.5" transform="rotate(22 100 55)"/>
+            <ellipse cx="145" cy="78" rx="11" ry="7.5" transform="rotate(-35 145 78)"/>
+            <ellipse cx="118" cy="100" rx="12" ry="8"/>
+            <ellipse cx="98" cy="124" rx="12" ry="8"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 relative overflow-x-hidden">
+
+    <!-- Coffee Illustration -->
+    <div class="pointer-events-none select-none absolute top-0 right-0 w-[440px] sm:w-[560px] h-[300px] overflow-hidden opacity-90 dark:opacity-30 hero-coffee-overlay z-0">
+      <svg viewBox="0 0 560 310" class="w-full h-full" fill="none">
+        <defs>
+          <linearGradient id="sackBody" x1="250" y1="60" x2="540" y2="270" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#DFC7A7"/>
+            <stop offset="50%" stop-color="#C3A37E"/>
+            <stop offset="100%" stop-color="#9A7956"/>
+          </linearGradient>
+          <radialGradient id="coffeeLiquid" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#5E371E"/>
+            <stop offset="75%" stop-color="#3B200F"/>
+            <stop offset="100%" stop-color="#241106"/>
+          </radialGradient>
+        </defs>
+
+        <path d="M275 130 C285 60, 435 20, 535 60 C580 80, 580 230, 525 270 C425 305, 285 245, 275 130 Z" fill="url(#sackBody)"/>
+        <ellipse cx="420" cy="105" rx="95" ry="40" transform="rotate(-11 420 105)" fill="#4D2C16"/>
+        <g fill="#6B4124" stroke="#2D180A" stroke-width="1.2">
+          <ellipse cx="380" cy="105" rx="15" ry="10" transform="rotate(14 380 105)"/>
+          <ellipse cx="412" cy="97" rx="15" ry="10" transform="rotate(-12 412 97)"/>
+          <ellipse cx="445" cy="92" rx="15" ry="10" transform="rotate(24 445 92)"/>
+          <ellipse cx="402" cy="118" rx="15" ry="10" transform="rotate(-8 402 118)"/>
+          <ellipse cx="436" cy="112" rx="15" ry="10" transform="rotate(16 436 112)"/>
+        </g>
+
+        <ellipse cx="365" cy="212" rx="84" ry="30" fill="#E6D7C8" stroke="#CBB8A6" stroke-width="1.5"/>
+        <ellipse cx="365" cy="210" rx="58" ry="20" fill="#D5C2B0"/>
+        <path d="M412 162 C438 162, 442 192, 410 196" stroke="#FAF4EE" stroke-width="8" stroke-linecap="round"/>
+        <path d="M412 162 C438 162, 442 192, 410 196" stroke="#D8C7B8" stroke-width="2" stroke-linecap="round"/>
+        <path d="M312 148 L320 198 C323 213, 407 213, 410 198 L418 148 Z" fill="#FAF4EE"/>
+        <ellipse cx="365" cy="148" rx="53" ry="17" fill="#FFFFFF" stroke="#E2D4C7" stroke-width="1.5"/>
+        <ellipse cx="365" cy="149" rx="46" ry="13.5" fill="url(#coffeeLiquid)"/>
+        <path d="M332 148 C345 142, 385 142, 398 148" stroke="#C89B6E" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        <path d="M350 128 C344 114, 358 104, 352 90" stroke="#A5866B" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+        <path d="M372 124 C378 110, 364 98, 370 84" stroke="#A5866B" stroke-width="2.2" stroke-linecap="round" opacity="0.4"/>
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-8 py-6">
+
+      <!-- TOP BAR -->
+      <header class="flex items-center justify-between gap-4 mb-5">
+        <nav class="flex items-center gap-2 text-[13px] font-medium">
+          <span class="text-[#6E5846] dark:text-[#B8A392] cursor-pointer" onclick="switchView('overview')">
+            Global Coffee Price Analytics
+          </span>
+          <span class="text-[#8D7664]">›</span>
+          <span id="breadcrumbCurrent" class="font-bold">Overview</span>
+        </nav>
+
+        <button id="themeToggleBtn" type="button" class="flex items-center gap-2 bg-[#FCF9F5]/90 dark:bg-[#2F231B] border border-[#E5D8CC] dark:border-[#523D2E] rounded-full px-3 py-1.5 shadow-sm hover:shadow transition">
+          <span id="themeIcon">☀️</span>
+          <span class="text-xs font-semibold">Theme</span>
+          <span class="w-8 h-4 bg-[#6B4C35] dark:bg-[#8C5832] rounded-full p-0.5 flex items-center">
+            <span id="themeKnob" class="w-3 h-3 rounded-full bg-white shadow transform translate-x-4 dark:translate-x-0 transition-transform"></span>
+          </span>
+        </button>
+      </header>
+
+      <!-- HERO -->
+      <section class="mb-5">
+        <div class="flex items-center gap-3 mb-1.5">
+          <span class="text-[11px] font-bold tracking-[.16em] uppercase text-[#6D472B] dark:text-[#D4A373]">
+            GLOBAL COFFEE PRICE ANALYTICS
+          </span>
+          <span class="h-px w-14 bg-[#CBB8A6] dark:bg-[#6E533E]"></span>
+        </div>
+
+        <h2 id="heroTitle" class="text-[30px] sm:text-[36px] font-extrabold tracking-tight text-[#23170F] dark:text-[#FAF3EC] leading-tight">
+          Coffee Market Overview
+        </h2>
+
+        <p id="heroSubtitle" class="text-[15px] text-[#6E5B4B] dark:text-[#C4B09F] mt-1 font-medium">
+          Historical market insights and next-trading-day price forecast.
+        </p>
+      </section>
+
+      <!-- FORECAST BANNER -->
+      <section class="forecast-banner p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-[#8C5832] text-white flex items-center justify-center text-xl shadow-sm shrink-0">🔮</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#6D472B] dark:text-[#E0A978]">Next Trading Day Forecast</span>
+              <span id="bannerModelBadge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#8C5832] text-white">Linear Regression</span>
+            </div>
+            <div id="bannerForecastNote" class="text-xs text-[#6E5B4B] dark:text-[#CBB8A6] mt-0.5">
+              Projected closing price for the next trading day (after latest dataset date)
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-baseline gap-4">
+          <div class="text-right">
+            <div class="flex items-baseline gap-1.5 justify-end">
+              <span id="kpiNextDayPrice" class="text-[28px] sm:text-[32px] font-extrabold text-[#7A441D] dark:text-[#F2BE8C] leading-none">--</span>
+              <span class="text-xs font-bold text-[#6F5B4B] dark:text-[#D8C7B8]">US Cents / lb</span>
+            </div>
+            <div id="kpiNextDayDelta" class="text-xs font-bold mt-1">--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI CARDS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+
+        <!-- Latest Price -->
+        <div class="coffee-card p-5 flex flex-col justify-between">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">🫘</span>
+            <span class="text-[13px] font-bold text-[#2D1F14] dark:text-[#EFE4D8]">Latest Coffee Price</span>
+          </div>
+
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpiLatestPrice" class="text-[30px] font-extrabold tracking-tight text-[#23170F] dark:text-white leading-none">--</span>
+            </div>
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D] mt-1">US Cents / lb</div>
+            <div id="kpiDailyDelta" class="mt-2.5 text-[11.5px] font-semibold">--</div>
+            <div id="kpiLatestDate" class="text-[10px] text-[#7A6351] dark:text-[#B59F8D] mt-1">--</div>
+          </div>
+        </div>
+
+        <!-- Yearly Change -->
+        <div class="coffee-card p-5 flex flex-col justify-between">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">📊</span>
+            <span class="text-[13px] font-bold text-[#2D1F14] dark:text-[#EFE4D8]">1-Year Price Change</span>
+          </div>
+
+          <div>
+            <div class="flex items-baseline gap-1">
+              <span id="kpiYoyValue" class="text-[30px] font-extrabold text-[#8C5832] dark:text-[#E0A978] leading-none">--</span>
+              <span class="text-[18px] font-bold text-[#8C5832] dark:text-[#E0A978]">%</span>
+            </div>
+            <div id="kpiYoySub" class="mt-2.5 text-[11.5px] font-semibold">--</div>
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D] mt-1">Compared with approximately one year ago</div>
+          </div>
+        </div>
+
+        <!-- Five Year Range -->
+        <div class="coffee-card p-5 flex flex-col justify-between">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">🏅</span>
+            <span class="text-[13px] font-bold text-[#2D1F14] dark:text-[#EFE4D8]">5-Year Price Range</span>
+          </div>
+
+          <div>
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D]">Highest (US Cents / lb)</div>
+            <div id="kpiMaxPrice" class="text-[22px] font-extrabold text-[#23170F] dark:text-white">--</div>
+            <div id="kpiMaxDate" class="text-[10px] text-[#7A6351] dark:text-[#B59F8D] mb-2">--</div>
+
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D]">Lowest (US Cents / lb)</div>
+            <div id="kpiMinPrice" class="text-[22px] font-extrabold text-[#23170F] dark:text-white">--</div>
+            <div id="kpiMinDate" class="text-[10px] text-[#7A6351] dark:text-[#B59F8D]">--</div>
+          </div>
+        </div>
+
+        <!-- Best Model -->
+        <div class="coffee-card p-5 flex flex-col justify-between">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">🎯</span>
+            <span class="text-[13px] font-bold text-[#2D1F14] dark:text-[#EFE4D8]">Best Model Performance</span>
+          </div>
+
+          <div>
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D]">Lowest MAE (US Cents / lb)</div>
+            <div id="kpiBestMae" class="text-[30px] font-extrabold text-[#23170F] dark:text-white leading-none">--</div>
+            <div id="kpiBestModelName" class="mt-2 text-[11.5px] font-semibold text-[#6D472B] dark:text-[#D4A373]">--</div>
+            <div class="text-[10px] text-[#7A6351] dark:text-[#B59F8D] mt-1">R²: <span id="kpiTestR2">--</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN CHART -->
+      <section class="coffee-card p-5 sm:p-6 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">📈</span>
+            <div>
+              <h3 id="chartCardTitle" class="text-[17px] font-bold text-[#23170F] dark:text-white leading-tight">Coffee Price Trend</h3>
+              <p id="chartCardSub" class="text-[12px] text-[#6F5B4B] dark:text-[#A89483]">Historical Arabica coffee closing prices</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-[#EFE5DC] dark:bg-[#2F2219] p-1 border border-[#E2D4C7] dark:border-[#4A3628]">
+              <button onclick="setTimeframe('3M')" id="tf-3M" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold">3M</button>
+              <button onclick="setTimeframe('1Y')" id="tf-1Y" class="tf-btn active px-3 py-1 rounded-lg text-xs font-semibold">1Y</button>
+              <button onclick="setTimeframe('3Y')" id="tf-3Y" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold">3Y</button>
+              <button onclick="setTimeframe('All')" id="tf-All" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold">All</button>
+            </div>
+
+            <select id="seriesModeSelect" onchange="updateChart()" class="text-xs font-semibold bg-[#FCF9F5] dark:bg-[#2F2219] border border-[#E2D4C7] dark:border-[#4A3628] rounded-xl pl-3 pr-8 py-1.5 text-[#3A2618] dark:text-[#EFE4D8] cursor-pointer">
+              <option value="history">Price History</option>
+              <option value="monthly">Monthly Average</option>
+              <option value="forecast">Latest Forecast</option>
+              <option value="backtest">Backtest Actual vs Predicted</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="relative h-[300px] w-full">
+          <canvas id="coffeeMainChart"></canvas>
+        </div>
+
+        <p class="text-[10px] text-[#7A6351] dark:text-[#A89483] mt-3">
+          Price unit: US Cents per Pound (US Cents/lb). Data source: Yahoo Finance, KC=F.
+        </p>
+      </section>
+
+      <!-- MODEL TABLE + BACKTEST -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- MODEL COMPARISON -->
+        <div class="lg:col-span-7 coffee-card p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">⚖️</span>
+            <div>
+              <h3 class="text-[16px] font-bold text-[#23170F] dark:text-white leading-tight">Model Performance Comparison</h3>
+              <p class="text-[12px] text-[#6F5B4B] dark:text-[#A89483]">Evaluation results on test set (MAE &amp; RMSE in US Cents/lb)</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#EADFD5] dark:border-[#4A3628] text-[11.5px] font-semibold text-[#7A6351] dark:text-[#B59F8D]">
+                  <th class="py-2.5 px-3">Model</th>
+                  <th class="py-2.5 px-3">MAE ↓</th>
+                  <th class="py-2.5 px-3">RMSE</th>
+                  <th class="py-2.5 px-3">MAPE</th>
+                  <th class="py-2.5 px-3">R²</th>
+                </tr>
+              </thead>
+              <tbody id="modelTableBody" class="text-[13px] divide-y divide-[#F0E6DC] dark:divide-[#3B2B20]"></tbody>
+            </table>
+          </div>
+
+          <p class="text-[10px] text-[#7A6351] dark:text-[#A89483] mt-3">
+            MAE, RMSE and MAPE are error metrics. Lower values indicate smaller prediction errors.
+          </p>
+        </div>
+
+        <!-- BACKTEST SNAPSHOT -->
+        <div class="lg:col-span-5 coffee-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#EFE3D6] dark:bg-[#3D2C20] flex items-center justify-center">🔄</span>
+                <div>
+                  <h3 class="text-[16px] font-bold text-[#23170F] dark:text-white leading-tight">Backtest Snapshot</h3>
+                  <p class="text-[11.5px] text-[#6F5B4B] dark:text-[#A89483]">Out-of-sample performance</p>
+                </div>
+              </div>
+
+              <select id="modelDropdown" onchange="selectModelByIndex(this.value)" class="max-w-[155px] text-xs font-semibold bg-[#FCF9F5] dark:bg-[#2F2219] border border-[#E2D4C7] dark:border-[#4A3628] rounded-xl pl-3 pr-8 py-1.5 text-[#3A2618] dark:text-[#EFE4D8] cursor-pointer"></select>
+            </div>
+
+            <div class="flex items-baseline gap-2 mt-2">
+              <span id="snapMae" class="text-[36px] font-extrabold text-[#23170F] dark:text-white leading-none">--</span>
+              <span class="text-xs font-bold text-[#5C4636] dark:text-[#CBB8A6]">US Cents/lb (MAE)</span>
+            </div>
+
+            <div class="flex items-center gap-3 my-4">
+              <div class="flex-1 h-2.5 bg-[#E8DDD2] dark:bg-[#3A2B20] rounded-full overflow-hidden">
+                <div id="snapBar" class="progress-fill h-full bg-[#8C5832] rounded-full" style="width:0%"></div>
+              </div>
+              <span id="snapR2Pct" class="text-xs font-extrabold text-[#23170F] dark:text-white">--</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[#EADFD5] dark:border-[#4A3628]">
+            <div>
+              <div id="snapRmse" class="text-[15px] font-extrabold text-[#23170F] dark:text-white">--</div>
+              <div class="text-[11px] text-[#7A6351] dark:text-[#B59F8D] font-medium">RMSE (¢/lb)</div>
+            </div>
+
+            <div class="border-l border-[#EADFD5] dark:border-[#4A3628] pl-3">
+              <div id="snapMape" class="text-[15px] font-extrabold text-[#23170F] dark:text-white">--</div>
+              <div class="text-[11px] text-[#7A6351] dark:text-[#B59F8D] font-medium">MAPE</div>
+            </div>
+
+            <div class="border-l border-[#EADFD5] dark:border-[#4A3628] pl-3">
+              <div class="text-[11px] text-[#7A6351] dark:text-[#B59F8D]">📅 Test Period</div>
+              <div id="snapPeriod" class="text-[12px] font-bold text-[#23170F] dark:text-white mt-0.5">--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="text-center text-[10px] text-[#8D7664] dark:text-[#A89483] py-6">
+        Global Coffee Price Analytics · Arabica Coffee C Futures (KC=F) · Yahoo Finance
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const DASHBOARD_DATA = __DATA_JSON__;
+
+    let currentTimeframe = '1Y';
+    let selectedModelIdx = 0;
+    let mainChart = null;
+
+    // Format numbers safely
+    const numberFormat = value => {
+      if (value === null || value === undefined || value === '') {
+        return 'N/A';
+      }
+
+      const num = Number(value);
+
+      if (!Number.isFinite(num)) {
+        return 'N/A';
+      }
+
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    };
+
+    const isDark = () =>
+      document.documentElement.classList.contains('dark');
+
+    function initDashboard() {
+      const kpi = DASHBOARD_DATA.kpi;
+
+      document.getElementById('sidebarUpdatedDate').textContent =
+        kpi.latest_date || 'N/A';
+
+      // Next Trading Day Forecast Banner
+      document.getElementById('bannerModelBadge').textContent =
+        kpi.selected_model || 'Linear Regression';
+
+      document.getElementById('bannerForecastNote').textContent =
+        kpi.next_day_date || 'Next trading day forecast';
+
+      document.getElementById('kpiNextDayPrice').textContent =
+        numberFormat(kpi.next_day_price);
+
+      const nextDeltaEl = document.getElementById('kpiNextDayDelta');
+
+      if (
+        kpi.next_day_pct === null ||
+        kpi.next_day_pct === undefined ||
+        !Number.isFinite(Number(kpi.next_day_pct))
+      ) {
+        nextDeltaEl.textContent = 'N/A';
+        nextDeltaEl.className = 'text-xs font-bold mt-1 text-[#7A6351] dark:text-[#B59F8D]';
+      } else {
+        const nextPositive = Number(kpi.next_day_pct) >= 0;
+
+        nextDeltaEl.textContent =
+          `${nextPositive ? '▲ +' : '▼ '}${numberFormat(kpi.next_day_pct)}% vs. latest close`;
+
+        nextDeltaEl.className =
+          `text-xs font-bold mt-1 ${
+            nextPositive
+              ? 'text-[#2E6F40] dark:text-[#6EE7B7]'
+              : 'text-red-600 dark:text-red-400'
+          }`;
+      }
+
+      // Latest Price
+      document.getElementById('kpiLatestPrice').textContent =
+        numberFormat(kpi.latest_price);
+
+      document.getElementById('kpiLatestDate').textContent =
+        'As of ' + (kpi.latest_date || 'N/A');
+
+      const dailyEl = document.getElementById('kpiDailyDelta');
+
+      if (
+        kpi.daily_pct === null ||
+        kpi.daily_pct === undefined ||
+        !Number.isFinite(Number(kpi.daily_pct))
+      ) {
+        dailyEl.textContent = 'N/A';
+        dailyEl.className =
+          'mt-2.5 text-[11.5px] font-semibold text-[#7A6351] dark:text-[#B59F8D]';
+      } else {
+        const dailyPositive = Number(kpi.daily_pct) >= 0;
+
+        dailyEl.textContent =
+          `${dailyPositive ? '▲ +' : '▼ '}${numberFormat(kpi.daily_pct)}% vs. previous trading day`;
+
+        dailyEl.className =
+          `mt-2.5 text-[11.5px] font-semibold ${
+            dailyPositive
+              ? 'text-[#3B6E4C] dark:text-[#6EE7B7]'
+              : 'text-red-600 dark:text-red-400'
+          }`;
+      }
+
+      // 1-Year Change
+      const yoyEl = document.getElementById('kpiYoySub');
+
+      if (
+        kpi.yoy_pct === null ||
+        kpi.yoy_pct === undefined ||
+        kpi.yoy_pct === '' ||
+        !Number.isFinite(Number(kpi.yoy_pct))
+      ) {
+        document.getElementById('kpiYoyValue').textContent = 'N/A';
+        yoyEl.textContent = 'Insufficient historical data';
+        yoyEl.className =
+          'mt-2.5 text-[11.5px] font-semibold text-[#7A6351] dark:text-[#B59F8D]';
+      } else {
+        const yoy = Number(kpi.yoy_pct);
+        const yoyPositive = yoy >= 0;
+
+        document.getElementById('kpiYoyValue').textContent =
+          `${yoyPositive ? '+' : ''}${numberFormat(yoy)}`;
+
+        yoyEl.textContent =
+          `${yoyPositive ? '▲' : '▼'} Compared with previous year`;
+
+        yoyEl.className =
+          `mt-2.5 text-[11.5px] font-semibold ${
+            yoyPositive
+              ? 'text-[#3B6E4C] dark:text-[#6EE7B7]'
+              : 'text-red-600 dark:text-red-400'
+          }`;
+      }
+
+      // 5-Year Range
+      document.getElementById('kpiMaxPrice').textContent =
+        numberFormat(kpi.max_5y_price);
+
+      document.getElementById('kpiMinPrice').textContent =
+        numberFormat(kpi.min_5y_price);
+
+      document.getElementById('kpiMaxDate').textContent =
+        kpi.max_5y_date || 'N/A';
+
+      document.getElementById('kpiMinDate').textContent =
+        kpi.min_5y_date || 'N/A';
+
+      // Best Model Performance
+      const models = DASHBOARD_DATA.models || [];
+
+      const bestModelObj = models.length > 0
+        ? [...models].sort((a, b) => Number(a.MAE) - Number(b.MAE))[0]
+        : null;
+
+      const bestMaeVal =
+        kpi.best_mae !== undefined && kpi.best_mae !== null
+          ? kpi.best_mae
+          : (bestModelObj ? bestModelObj.MAE : null);
+
+      const bestModelNameVal =
+        kpi.best_model || (bestModelObj ? bestModelObj.Model : 'N/A');
+
+      const bestR2Val =
+        kpi.best_r2 !== undefined && kpi.best_r2 !== null
+          ? kpi.best_r2
+          : (bestModelObj ? bestModelObj.R2 : null);
+
+      document.getElementById('kpiBestMae').textContent =
+        numberFormat(bestMaeVal);
+
+      document.getElementById('kpiBestModelName').textContent =
+        bestModelNameVal;
+
+      document.getElementById('kpiTestR2').textContent =
+        bestR2Val === null || bestR2Val === undefined
+          ? 'N/A'
+          : Number(bestR2Val).toFixed(4);
+
+      document.getElementById('snapPeriod').textContent =
+        kpi.test_period || 'N/A';
+
+      renderModelTable();
+      selectModelByIndex(0);
+      updateChart();
+    }
+
+    function renderModelTable() {
+      const tbody = document.getElementById('modelTableBody');
+      const dropdown = document.getElementById('modelDropdown');
+
+      tbody.replaceChildren();
+      dropdown.replaceChildren();
+
+      const dotColors = ['#5E422C', '#D97706', '#3B6E4C', '#8C5832'];
+
+      (DASHBOARD_DATA.models || []).forEach((model, idx) => {
+        const tr = document.createElement('tr');
+
+        tr.className =
+          `cursor-pointer transition ${
+            idx === selectedModelIdx
+              ? 'bg-[#F5E6D3] dark:bg-[#3F2E22] font-bold'
+              : 'hover:bg-[#F7EFE6] dark:hover:bg-[#32241B]'
+          }`;
+
+        tr.addEventListener('click', () => selectModelByIndex(idx));
+
+        const values = [
+          model.Model || 'N/A',
+          numberFormat(model.MAE),
+          numberFormat(model.RMSE),
+          model.MAPE === null || model.MAPE === undefined
+            ? 'N/A'
+            : model.MAPE,
+          model.R2 === null || model.R2 === undefined
+            ? 'N/A'
+            : Number(model.R2).toFixed(4)
+        ];
+
+        values.forEach((value, cellIndex) => {
+          const td = document.createElement('td');
+          td.className = 'py-3 px-3';
+
+          if (cellIndex === 0) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-center gap-2.5';
+
+            const dot = document.createElement('span');
+            dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            dot.style.background = dotColors[idx % dotColors.length];
+
+            const name = document.createElement('span');
+            name.textContent = value;
+
+            wrapper.append(dot, name);
+            td.appendChild(wrapper);
+          } else {
+            td.textContent = value;
+          }
+
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+
+        const option = document.createElement('option');
+        option.value = idx;
+        option.textContent = model.Model || `Model ${idx + 1}`;
+        dropdown.appendChild(option);
+      });
+
+      dropdown.value = String(selectedModelIdx);
+    }
+
+    function selectModelByIndex(idx) {
+      selectedModelIdx = Number.parseInt(idx, 10);
+
+      const model = (DASHBOARD_DATA.models || [])[selectedModelIdx];
+
+      if (!model) return;
+
+      document.getElementById('snapMae').textContent =
+        numberFormat(model.MAE);
+
+      document.getElementById('snapRmse').textContent =
+        numberFormat(model.RMSE);
+
+      document.getElementById('snapMape').textContent =
+        model.MAPE === null || model.MAPE === undefined
+          ? 'N/A'
+          : model.MAPE;
+
+      const r2Value = Number(model.R2);
+      const r2Percent = Number.isFinite(r2Value)
+        ? Math.max(0, Math.min(100, r2Value * 100))
+        : 0;
+
+      document.getElementById('snapBar').style.width =
+        r2Percent + '%';
+
+      document.getElementById('snapR2Pct').textContent =
+        Number.isFinite(r2Value)
+          ? r2Percent.toFixed(1) + '%'
+          : 'N/A';
+
+      document.getElementById('modelDropdown').value =
+        String(selectedModelIdx);
+
+      renderModelTable();
+    }
+
+    function setTimeframe(timeframe) {
+      currentTimeframe = timeframe;
+
+      document.querySelectorAll('.tf-btn').forEach(button => {
+        button.classList.remove('active');
+      });
+
+      document.getElementById('tf-' + timeframe).classList.add('active');
+
+      updateChart();
+    }
+
+    function filterByTimeframe(items, dateKey, isMonthly = false) {
+      if (!items || items.length === 0 || currentTimeframe === 'All') {
+        return items || [];
+      }
+
+      if (isMonthly) {
+        const monthCount = {
+          '3M': 3,
+          '1Y': 12,
+          '3Y': 36
+        };
+
+        return items.slice(-(monthCount[currentTimeframe] || items.length));
+      }
+
+      const latest = new Date(items[items.length - 1][dateKey]);
+      const start = new Date(latest);
+
+      if (currentTimeframe === '3M') {
+        start.setMonth(start.getMonth() - 3);
+      } else if (currentTimeframe === '1Y') {
+        start.setFullYear(start.getFullYear() - 1);
+      } else if (currentTimeframe === '3Y') {
+        start.setFullYear(start.getFullYear() - 3);
+      }
+
+      return items.filter(item =>
+        new Date(item[dateKey]) >= start
+      );
+    }
+
+    function updateChart() {
+      const mode = document.getElementById('seriesModeSelect').value;
+      const canvas = document.getElementById('coffeeMainChart');
+      const ctx = canvas.getContext('2d');
+
+      if (mainChart) {
+        mainChart.destroy();
+      }
+
+      const dark = isDark();
+      const textColor = dark ? '#CBB8A6' : '#7A6351';
+      const gridColor = dark
+        ? 'rgba(203,184,166,.10)'
+        : 'rgba(139,90,43,.08)';
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 300);
+      grad.addColorStop(0, 'rgba(140,88,50,.28)');
+      grad.addColorStop(1, 'rgba(140,88,50,0)');
+
+      let labels = [];
+      let datasets = [];
+
+      const title = document.getElementById('chartCardTitle');
+      const subtitle = document.getElementById('chartCardSub');
+
+      if (mode === 'history') {
+        title.textContent = 'Coffee Price Trend';
+        subtitle.textContent =
+          'Historical Arabica coffee closing prices (US Cents/lb)';
+
+        const history = filterByTimeframe(
+          DASHBOARD_DATA.history,
+          'date',
+          false
+        );
+
+        labels = history.map(item => item.date);
+
+        datasets = [{
+          label: 'Closing Price (US Cents/lb)',
+          data: history.map(item => item.price),
+          borderColor: '#8C5832',
+          backgroundColor: grad,
+          borderWidth: 2.3,
+          fill: true,
+          tension: .25,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          spanGaps: true
+        }];
+
+      } else if (mode === 'monthly') {
+        title.textContent = 'Monthly Average Coffee Price';
+        subtitle.textContent =
+          'Average Arabica closing price by month (US Cents/lb)';
+
+        const monthly = filterByTimeframe(
+          DASHBOARD_DATA.monthly,
+          'month',
+          true
+        );
+
+        labels = monthly.map(item => item.month);
+
+        datasets = [{
+          label: 'Monthly Average (US Cents/lb)',
+          data: monthly.map(item => item.avg_price),
+          borderColor: '#3B6E4C',
+          backgroundColor: 'rgba(59,110,76,.12)',
+          borderWidth: 2.3,
+          fill: true,
+          tension: .25,
+          pointRadius: 2.5,
+          pointHoverRadius: 5
+        }];
+
+      } else if (mode === 'forecast') {
+        const modelName =
+          DASHBOARD_DATA.kpi.selected_model || 'Linear Regression';
+
+        title.textContent = 'Latest Price Forecast';
+
+        subtitle.textContent =
+          `Latest closing price and next trading day forecast using ${modelName} (US Cents/lb)`;
+
+        const forecast = DASHBOARD_DATA.forecast || {};
+
+        labels = forecast.labels || [];
+
+        // Combine latest closing price and forecast into one line.
+        const forecastValues = labels.map((_, index) => {
+          for (const series of (forecast.series || [])) {
+            const value = series.values?.[index];
+
+            if (
+              value !== null &&
+              value !== undefined &&
+              value !== '' &&
+              Number.isFinite(Number(value))
+            ) {
+              return Number(value);
+            }
+          }
+
+          return null;
+        });
+
+        datasets = [{
+          label: 'Latest Close and Forecast (US Cents/lb)',
+          data: forecastValues,
+          borderColor: '#3B6E4C',
+          backgroundColor: 'rgba(59,110,76,.10)',
+          borderWidth: 2.5,
+          borderDash: [6, 4],
+          fill: false,
+          tension: 0,
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          pointBackgroundColor: forecastValues.map((_, index) =>
+            index === forecastValues.length - 1
+              ? '#D97706'
+              : '#3B6E4C'
+          ),
+          pointBorderColor: '#FFFFFF',
+          pointBorderWidth: 2,
+          spanGaps: false
+        }];
+
+      } else if (mode === 'backtest') {
+        title.textContent = 'Backtest: Actual vs Predicted';
+
+        subtitle.textContent =
+          'Out-of-sample predictions compared with actual closing prices (US Cents/lb)';
+
+        const backtest = DASHBOARD_DATA.backtest || {};
+
+        labels = backtest.labels || [];
+
+        const colors = [
+          '#23170F',
+          '#8C5832',
+          '#3B6E4C',
+          '#D97706'
+        ];
+
+        datasets = (backtest.series || []).map((series, idx) => ({
+          label: series.name,
+          data: series.values,
+          borderColor: colors[idx % colors.length],
+          backgroundColor: 'transparent',
+          borderWidth: idx === 0 ? 2.5 : 1.8,
+          borderDash: idx === 0 ? [] : [4, 4],
+          fill: false,
+          tension: .2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          spanGaps: true
+        }));
+      }
+
+      mainChart = new Chart(ctx, {
+        type: 'line',
+
+        data: {
+          labels,
+          datasets
+        },
+
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+
+          plugins: {
+            legend: {
+              display: datasets.length > 1,
+              position: 'top',
+
+              labels: {
+                color: textColor,
+                usePointStyle: true,
+                boxWidth: 8,
+                font: {
+                  size: 11,
+                  family: 'Inter'
+                }
+              }
+            },
+
+            tooltip: {
+              backgroundColor: dark ? '#2C211B' : '#4A3321',
+              titleColor: '#D8C7B8',
+              bodyColor: '#FFFFFF',
+              padding: 10,
+              cornerRadius: 10,
+
+              callbacks: {
+                label: ctx =>
+                  `${ctx.dataset.label}: ${numberFormat(ctx.parsed.y)} US Cents/lb`
+              }
+            }
+          },
+
+          scales: {
+            x: {
+              grid: {
+                color: gridColor
+              },
+
+              ticks: {
+                maxTicksLimit: 8,
+                color: textColor,
+                font: {
+                  size: 11
+                }
+              }
+            },
+
+            y: {
+              grid: {
+                color: gridColor
+              },
+
+              ticks: {
+                color: textColor,
+                font: {
+                  size: 11
+                }
+              },
+
+              title: {
+                display: true,
+                text: 'US Cents / lb',
+                color: textColor,
+                font: {
+                  size: 11,
+                  weight: 'bold'
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      const activeBtn =
+        document.querySelector(`[data-nav="${view}"]`);
+
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+      }
+
+      const viewMap = {
+        overview: [
+          'Overview',
+          'Coffee Market Overview',
+          'Historical market insights and next-trading-day price forecast.',
+          'history'
+        ],
+
+        trends: [
+          'Market Trends',
+          'Monthly Average Price Trends',
+          'Average Arabica coffee closing prices aggregated by month (US Cents/lb).',
+          'monthly'
+        ],
+
+        insights: [
+          'Model Insights',
+          'Model Performance Insights',
+          'Comparison of out-of-sample prediction errors across machine learning models.',
+          'backtest'
+        ],
+
+        forecasting: [
+          'Forecasting & Backtesting',
+          'Forecasting & Backtest Validation',
+          'Next trading day forecast and historical out-of-sample validation.',
+          'forecast'
+        ]
+      };
+
+      const [crumb, title, sub, mode] = viewMap[view];
+
+      if (!viewMap[view]) return;
+
+      document.getElementById('breadcrumbCurrent').textContent = crumb;
+      document.getElementById('heroTitle').textContent = title;
+      document.getElementById('heroSubtitle').textContent = sub;
+      document.getElementById('seriesModeSelect').value = mode;
+
+      updateChart();
+    }
+
+    // Theme Toggle
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const darkEnabled =
+        document.documentElement.classList.toggle('dark');
+
+      try {
+        localStorage.setItem(
+          'coffee_theme',
+          darkEnabled ? 'dark' : 'light'
+        );
+      } catch (error) {
+        console.warn('Unable to save theme preference.');
+      }
+
+      document.getElementById('themeIcon').textContent =
+        darkEnabled ? '🌙' : '☀️';
+
+      updateChart();
+    });
+
+    // Set initial theme icon
+    if (isDark()) {
+      document.getElementById('themeIcon').textContent = '🌙';
+    } else {
+      document.getElementById('themeIcon').textContent = '☀️';
+    }
+
+    // Initialize Dashboard
+    initDashboard();
+  </script>
+</body>
+</html>
