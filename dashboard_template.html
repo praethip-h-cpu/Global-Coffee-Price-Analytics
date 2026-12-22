@@ -970,17 +970,17 @@
 
         labels = backtest.labels || [];
 
-        const colors = [
-          '#23170F',
-          '#8C5832',
-          '#3B6E4C',
-          '#D97706'
-        ];
+        const modelColors = {
+          'Actual Price': '#23170F',
+          'Linear Regression': '#3498DB',
+          'Random Forest': '#2ECC71',
+          'Gradient Boosting': '#E67E22'
+        };
 
         datasets = (backtest.series || []).map((series, idx) => ({
           label: series.name,
           data: series.values,
-          borderColor: colors[idx % colors.length],
+          borderColor: modelColors[series.name] || '#8C5832',
           backgroundColor: 'transparent',
           borderWidth: idx === 0 ? 2.5 : 1.8,
           borderDash: idx === 0 ? [] : [4, 4],
@@ -1013,11 +1013,16 @@
             legend: {
               display: datasets.length > 1,
               position: 'top',
+              align: 'center',
 
               labels: {
                 color: textColor,
                 usePointStyle: true,
+                pointStyle: 'circle',
                 boxWidth: 8,
+                boxHeight: 8,
+                padding: 18,
+
                 font: {
                   size: 11,
                   family: 'Inter'
