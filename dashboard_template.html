@@ -967,6 +967,9 @@
           'Out-of-sample predictions compared with actual closing prices (US Cents/lb)';
 
         const backtest = DASHBOARD_DATA.backtest || {};
+        console.log('Backtest Series Names:', 
+          (backtest.series || []).map(series => series.name)
+        );
 
         labels = backtest.labels || [];
 
